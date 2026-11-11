@@ -35,6 +35,7 @@ export interface FormValidationErrors {
 
 export interface AnurassaLandingProps {
   brandName?: string;
+  brandIconUrl?: string;
   heroTitle?: string;
   tagline?: string;
   contacts?: ContactItem[];

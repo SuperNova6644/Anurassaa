@@ -68,7 +68,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
               )}
             </span>
             <span className="anurassa-contact-text">
-              linkedin.com/company/anurassa
+              linkedin.com/company/anurassaa
             </span>
           </a>
         </div>

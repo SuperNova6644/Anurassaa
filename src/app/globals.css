@@ -137,8 +137,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   color: var(--color-brand-green);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -147,22 +147,10 @@ textarea:focus-visible {
   transform: scale(1.08);
 }
 
-.anurassa-emblem-spin {
-  animation: emblem-rotate 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes emblem-rotate {
-  0% {
-    transform: rotate(0deg) scale(0.95);
-  }
-  100% {
-    transform: rotate(180deg) scale(1);
-  }
-}
-
-.anurassa-emblem-svg {
-  width: 40px;
-  height: 40px;
+.anurassa-emblem-image {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
@@ -595,6 +583,12 @@ textarea:focus-visible {
 
   .anurassa-brand-title {
     font-size: 38px;
+  }
+
+  .anurassa-emblem-trigger,
+  .anurassa-emblem-image {
+    width: 38px;
+    height: 38px;
   }
 
   .anurassa-hero-section {

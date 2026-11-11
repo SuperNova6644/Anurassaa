@@ -10,6 +10,7 @@ import { AnurassaLandingProps, WaitlistFormData } from "@/types";
 
 export const AnurassaLanding: React.FC<AnurassaLandingProps> = ({
   brandName = "Anurassaa",
+  brandIconUrl = "/images/a_icon.png",
   heroTitle = "Coming Soon",
   tagline = "We’re building a clean-label plant protein ingredient\nthat gives new life to what’s often overlooked.",
   backgroundImageUrl = "/images/anurassa_bg.jpg",
@@ -59,7 +60,7 @@ export const AnurassaLanding: React.FC<AnurassaLandingProps> = ({
       <div className="anurassa-content-canvas">
         <div className="anurassa-content-inner">
           {/* Brand Header: Frame 49 (238x58px) */}
-          <BrandHeader brandName={brandName} />
+          <BrandHeader brandName={brandName} iconUrl={brandIconUrl} />
 
           {/* Hero Section: Frame 58 (644x238px) */}
           <HeroSection
