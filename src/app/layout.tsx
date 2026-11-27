@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -9,10 +9,10 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: "Anurassaa — Clean-Label Plant Protein | Coming Soon",
     description:
       "We’re building a clean-label plant protein ingredient that gives new life to what’s often overlooked.",
-    images: ["/images/anurassa_bg.jpg"],
+    images: ["/images/Background_image1.png"],
     type: "website",
   },
 };
@@ -46,8 +46,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
-      <body className="anurassa-body" suppressHydrationWarning>{children}</body>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${inter.variable}`}
+    >
+      <body className="hh-body" suppressHydrationWarning>{children}</body>
     </html>
   );
 }

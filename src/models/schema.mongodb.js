@@ -1,20 +1,26 @@
 /**
- * MongoDB Database Collection Schema & Validation Script for Anurassaa Waitlist / Inquiries
- * 
+ * MongoDB Database Collection Schema & Validation Script for Anurassaa Sample Requests
+ *
  * Execution instructions:
- * 1. Open mongosh (MongoDB Shell) or MongoDB Compass "Aggregations / Schema" tab.
+ * 1. Open mongosh (MongoDB Shell) or MongoDB Compass.
  * 2. Select or create your database: `use anurassaa_db;`
- * 3. Run this script to generate the collection with strict JSON Schema validation.
+ * 3. Run this script to create the `sample_requests` collection with strict JSON Schema validation.
  */
 
-// Drop existing collection if recreating (optional - comment out if preserving data)
-// db.waitlist_entries.drop();
-
-db.createCollection("waitlist_entries", {
+db.createCollection("sample_requests", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["fullName", "email", "interest", "status", "createdAt", "updatedAt"],
+      required: [
+        "fullName",
+        "email",
+        "sampleType",
+        "quantity",
+        "acceptedPrivacy",
+        "status",
+        "createdAt",
+        "updatedAt",
+      ],
       properties: {
         _id: {
           bsonType: "objectId",
@@ -24,45 +30,64 @@ db.createCollection("waitlist_entries", {
           bsonType: "string",
           minLength: 2,
           maxLength: 100,
-          description: "Full name of the contact - required string between 2 and 100 chars",
+          description: "Requester full name (2-100 chars)",
         },
         email: {
           bsonType: "string",
           pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
-          description: "Valid RFC-compliant email address - required string",
+          description: "Valid work or personal email address",
         },
-        interest: {
-          enum: ["food-brand", "rd-formulation", "investor", "sustainability", "general"],
-          description: "Primary area of interest - must match one of the predefined categories",
+        company: {
+          bsonType: "string",
+          maxLength: 120,
+          description: "Optional organization or food brand name",
         },
-        message: {
+        sampleType: {
+          enum: [
+            "clean-protein-isolate",
+            "textured-plant-protein",
+            "rd-formulation-kit",
+            "bulk-commercial",
+            "general",
+          ],
+          description: "Requested ingredient sample category",
+        },
+        quantity: {
+          enum: ["100g-sample", "500g-eval", "2kg-pilot", "custom"],
+          description: "Requested evaluation sample weight tier",
+        },
+        notes: {
           bsonType: "string",
           maxLength: 1000,
-          description: "Optional inquiry message or notes up to 1000 characters",
+          description: "Optional formulation notes or shipping instructions",
+        },
+        acceptedPrivacy: {
+          bsonType: "bool",
+          description: "Whether the user consented to contact regarding sample fulfillment",
         },
         source: {
           bsonType: "string",
-          description: "Campaign or page identifier from where the lead originated",
+          description: "UI entry point identifier",
         },
         status: {
-          enum: ["pending", "verified", "contacted"],
-          description: "Triage workflow status of the entry",
+          enum: ["pending", "approved", "shipped", "contacted"],
+          description: "Sample fulfillment workflow status",
         },
         ipAddress: {
           bsonType: ["string", "null"],
-          description: "Client IP address recorded for security & spam defense",
+          description: "Client IP address for abuse prevention",
         },
         userAgent: {
           bsonType: ["string", "null"],
-          description: "Browser client user agent string",
+          description: "Client user agent string",
         },
         createdAt: {
           bsonType: "date",
-          description: "Timestamp when the record was inserted",
+          description: "Record creation timestamp",
         },
         updatedAt: {
           bsonType: "date",
-          description: "Timestamp when the record was last modified",
+          description: "Record last update timestamp",
         },
       },
     },
@@ -71,26 +96,14 @@ db.createCollection("waitlist_entries", {
   validationAction: "error",
 });
 
-// Create Unique Index on Email to ensure idempotency and prevent duplicates
-db.waitlist_entries.createIndex(
-  { email: 1 },
-  {
-    unique: true,
-    name: "idx_unique_email",
-    collation: { locale: "en", strength: 2 }, // Case-insensitive unique indexing
-  }
+db.sample_requests.createIndex(
+  { email: 1, createdAt: -1 },
+  { name: "idx_sample_email_createdAt" }
 );
 
-// Create compound index for sorting by date and filtering by interest
-db.waitlist_entries.createIndex(
-  { interest: 1, createdAt: -1 },
-  { name: "idx_interest_createdAt" }
+db.sample_requests.createIndex(
+  { status: 1, createdAt: -1 },
+  { name: "idx_sample_status_createdAt" }
 );
 
-// Create status index for fast CRM filtering
-db.waitlist_entries.createIndex(
-  { status: 1 },
-  { name: "idx_status" }
-);
-
-print("MongoDB schema for 'waitlist_entries' successfully created with validation and indexes.");
+print("MongoDB schema for 'sample_requests' successfully created with validation and indexes.");

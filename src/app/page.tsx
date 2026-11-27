@@ -1,5 +1,5 @@
-import { AnurassaLanding } from "@/components/AnurassaLanding";
+import { AnurassaFlow } from "@/components/AnurassaFlow";
 
 export default function Home() {
-  return <AnurassaLanding />;
+  return <AnurassaFlow />;
 }
