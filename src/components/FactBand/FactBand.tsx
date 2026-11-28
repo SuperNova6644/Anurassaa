@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { FactBandItem, FactBandProps } from "@/types";
 import { FactBandCard } from "./FactBandCard";
 import { CloseIcon, TEXT_ICON_VARIATIONS } from "../HeaderAndHero/HeroIcons";
@@ -50,6 +51,7 @@ export const FactBand: React.FC<FactBandProps> = ({
   isMarqueePaused = false,
   hiddenPotIndex = null,
   registerPotSlotRef,
+  registerCardSlotRef,
   onRequestSample,
   className = "",
 }) => {
@@ -342,14 +344,13 @@ export const FactBand: React.FC<FactBandProps> = ({
                     variant={cardVariant}
                     isSelected={selectedItem?.id === item.id}
                     isHiddenForScrollDock={shouldHideForDock}
-                    slotRef={
-                      isPotSlot
-                        ? (el) => {
-                            localPotSlotRefs.current[copyIdx] = el;
-                            registerPotSlotRef?.(copyIdx, el);
-                          }
-                        : undefined
-                    }
+                    slotRef={(el) => {
+                      if (isPotSlot) {
+                        localPotSlotRefs.current[copyIdx] = el;
+                        registerPotSlotRef?.(copyIdx, el);
+                      }
+                      registerCardSlotRef?.(item.id, copyIdx, el);
+                    }}
                     onSelect={handleSelectItem}
                   />
                 );
@@ -403,26 +404,33 @@ export const FactBand: React.FC<FactBandProps> = ({
         )}
       </div>
 
-      {selectedItem && (
-        <div
-          className="fb-fact-popover"
-          role="dialog"
-          aria-label={selectedItem.title}
-        >
-          <div className="fb-fact-popover-header">
-            <span className="fb-fact-popover-title">{selectedItem.title}</span>
-            <button
-              type="button"
-              onClick={() => setSelectedItem(null)}
-              className="fb-fact-popover-close"
-              aria-label="Close ingredient fact"
-            >
-              <CloseIcon size={16} />
-            </button>
-          </div>
-          <p className="fb-fact-popover-text">{selectedItem.fact}</p>
-        </div>
-      )}
+      <AnimatePresence mode="wait">
+        {selectedItem && (
+          <motion.div
+            key={selectedItem.id}
+            className="fb-fact-popover"
+            role="dialog"
+            aria-label={selectedItem.title}
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="fb-fact-popover-header">
+              <span className="fb-fact-popover-title">{selectedItem.title}</span>
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                className="fb-fact-popover-close"
+                aria-label="Close ingredient fact"
+              >
+                <CloseIcon size={16} />
+              </button>
+            </div>
+            <p className="fb-fact-popover-text">{selectedItem.fact}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

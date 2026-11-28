@@ -15,6 +15,7 @@ export const HeaderAndHero: React.FC<HeaderAndHeroProps> = ({
   backgroundImageUrl = "/images/Background_image1.png",
   heroImageUrl = "/images/pot1.png",
   heroImageAlt = "Expressive oil painting of a terracotta pot filled with golden plant protein grains and soybeans beside a sunlit window",
+  cardItems,
   ctaLabel = "Request a sample",
   ctaHoverLabel = "Shop now",
   homeLabel = "Home",
@@ -83,6 +84,7 @@ export const HeaderAndHero: React.FC<HeaderAndHeroProps> = ({
             displayWordmark={displayWordmark}
             heroImageUrl={heroImageUrl}
             heroImageAlt={heroImageAlt}
+            cardItems={cardItems}
             ctaLabel={ctaLabel}
             hideHeroPot={hideHeroPot}
             heroPotSlotRef={heroPotSlotRef}

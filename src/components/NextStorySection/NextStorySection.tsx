@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { CloseIcon } from "../HeaderAndHero/HeroIcons";
 import { SampleRequestFormData } from "@/types";
 
@@ -19,14 +20,19 @@ export interface NextStorySectionProps {
  */
 const NEXT_SECTION_IMAGES = {
   left: {
-    src: "/images/p1.png",
-    alt: "Deep cobalt brushstroke impasto detail",
-    objectPosition: "18% 12%",
+    src: "/images/mill-left.jpg",
+    alt: "Impasto oil painting of a rustic wooden bowl filled with golden pulse flakes before a swirling blue night sky and glowing yellow window",
+    objectPosition: "40% 60%",
   },
   middle: {
-    src: "/images/bg_whole.png",
-    alt: "Pastel cream impasto clouds and wild botanical blossoms",
-    objectPosition: "12% 84%",
+    src: "/images/mill-center.jpg",
+    alt: "Impasto oil painting of a burlap sack spilling golden pulse flakes beside an earthen bowl, purple wildflowers, and sunlit pastel clouds",
+    objectPosition: "50% 50%",
+  },
+  right: {
+    src: "/images/mill-right.jpg",
+    alt: "Close-up of sunlit golden water caustics shimmering over warm stone",
+    objectPosition: "50% 50%",
   },
 } as const;
 
@@ -38,6 +44,12 @@ interface PillarAccordionItem {
 
 const PILLAR_ITEMS: PillarAccordionItem[] = [
   {
+    id: "one-ingredient",
+    title: "One Ingredient, Several Jobs",
+    summary:
+      "Delivers clean emulsification, water binding, and structural elasticity in a single clean-label ingredient—replacing gums, isolates, and stabilizers at once.",
+  },
+  {
     id: "real-deal",
     title: "The Real Deal",
     summary:
@@ -45,19 +57,13 @@ const PILLAR_ITEMS: PillarAccordionItem[] = [
   },
   {
     id: "cant-spot-it",
-    title: "You Can't Spot It",
+    title: "You Can’t Spot It",
     summary:
       "Neutral taste, clean ivory tone, and ultra-fine dispersion engineered to disappear seamlessly into plant dairy, bakery, and extruded protein formulations.",
   },
-  {
-    id: "one-ingredient",
-    title: "One Ingredient, Several Jobs",
-    summary:
-      "Delivers clean emulsification, water binding, and structural elasticity in a single clean-label ingredient—replacing gums, isolates, and stabilizers at once.",
-  },
 ];
 
-const ROLE_OPTIONS = ["buyer", "formulator", "R&D lead", "founder"] as const;
+const ROLE_OPTIONS = ["buyer", "designer", "artist"] as const;
 
 export const NextStorySection: React.FC<NextStorySectionProps> = ({
   onSampleSubmit,
@@ -71,14 +77,10 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
   const [phone, setPhone] = useState("");
   const [selectedRole, setSelectedRole] = useState<string>("buyer");
   const [interest, setInterest] = useState("");
-  const [acceptedPrivacy, setAcceptedPrivacy] = useState(true);
+  const acceptedPrivacy = true;
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Footer newsletter state
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterSent, setNewsletterSent] = useState(false);
 
   const middleArtRef = useRef<HTMLDivElement | null>(null);
 
@@ -105,8 +107,8 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      const startY = vh * 0.94;
-      const endY = vh * 0.24;
+      const startY = vh * 0.99;
+      const endY = vh * 0.54;
       const raw = (startY - rect.top) / Math.max(1, startY - endY);
       const clamped = Math.max(0, Math.min(1, raw));
       const eased = 1 - Math.pow(clamped, 1.35);
@@ -202,15 +204,6 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
     }
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(newsletterEmail.trim())) {
-      return;
-    }
-    setNewsletterSent(true);
-    setNewsletterEmail("");
-  };
-
   return (
     <section
       id="next-story"
@@ -218,7 +211,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
       aria-label="Anurassaa Craft, Ingredients, Inquiry Form and Footer"
     >
       <div className="nx-content-shell">
-        {/* Band 1: EVERY MILL MAKES MORE THAN FLOUR + Text Overlapping Top of Middle Image */}
+        {/* Band 1: EVERY MILL MAKES MORE THAN FLOUR + Centered Collage Composition */}
         <div className="nx-mill-band">
           <h2 className="nx-mill-heading">
             EVERY MILL
@@ -229,43 +222,67 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
           </h2>
 
           <div className="nx-art-composition">
-            {/* Artwork 1 (Left, rectangular corners, tucked behind bottom-left of middle artwork) */}
-            <div className="nx-art-card nx-art-left">
-              <Image
-                src={NEXT_SECTION_IMAGES.left.src}
-                alt={NEXT_SECTION_IMAGES.left.alt}
-                fill
-                sizes="(max-width: 900px) 45vw, 24vw"
-                style={{ objectPosition: NEXT_SECTION_IMAGES.left.objectPosition }}
-                className="nx-art-img nx-art-img--cobalt"
-              />
-            </div>
+            <div className="nx-art-stage">
+              <div className="nx-art-frames">
+                {/* Center Artwork (behind THAN FLOUR overlap; upper borders scroll from rounded -> 0px) */}
+                <div ref={middleArtRef} className="nx-art-card nx-art-middle">
+                  <Image
+                    src={NEXT_SECTION_IMAGES.middle.src}
+                    alt={NEXT_SECTION_IMAGES.middle.alt}
+                    fill
+                    sizes="(max-width: 1500px) 90vw, 50vw"
+                    style={{ objectPosition: NEXT_SECTION_IMAGES.middle.objectPosition }}
+                    className="nx-art-img nx-art-img--pastel"
+                  />
+                </div>
 
-            {/* Artwork 2 (Middle overlapping under THAN FLOUR; upper borders scroll from rounded -> 0px) */}
-            <div ref={middleArtRef} className="nx-art-card nx-art-middle">
-              <Image
-                src={NEXT_SECTION_IMAGES.middle.src}
-                alt={NEXT_SECTION_IMAGES.middle.alt}
-                fill
-                sizes="(max-width: 900px) 78vw, 38vw"
-                style={{ objectPosition: NEXT_SECTION_IMAGES.middle.objectPosition }}
-                className="nx-art-img nx-art-img--pastel"
-              />
-            </div>
+                {/* Left Overlapping Artwork (overlapping bottom-left of center artwork in front) */}
+                <div className="nx-art-card nx-art-left">
+                  <Image
+                    src={NEXT_SECTION_IMAGES.left.src}
+                    alt={NEXT_SECTION_IMAGES.left.alt}
+                    fill
+                    sizes="(max-width: 2000
+                    px) 42vw, 18vw"
+                    style={{ objectPosition: NEXT_SECTION_IMAGES.left.objectPosition }}
+                    className="nx-art-img nx-art-img--cobalt"
+                  />
+                </div>
 
-            {/* Bottom-right micro copy matching Figma spacing */}
-            <div className="nx-mill-aside">
-              <p className="nx-micro-copy">
-                Nutrient-dense aleurone and germ fractions leave every grain mill each
-                morning. We ferment and isolate them whole instead of sending nutrition
-                downstream.
-              </p>
+                {/* Right Overlapping Artwork (water caustics overlapping lower-right edge of center artwork) */}
+                <div className="nx-art-card nx-art-right">
+                  <Image
+                    src={NEXT_SECTION_IMAGES.right.src}
+                    alt={NEXT_SECTION_IMAGES.right.alt}
+                    fill
+                    sizes="(max-width: 2000px) 48vw, 120vw"
+                    style={{ objectPosition: NEXT_SECTION_IMAGES.right.objectPosition }}
+                    className="nx-art-img nx-art-img--caustics"
+                  />
+                </div>
+              </div>
+
+              {/* Bottom-right micro copy tucked beside the lower-right corner */}
+              <div className="nx-mill-aside">
+                <p className="nx-micro-copy nx-mill-copy">
+                  Turning pulses into dal and flour leaves husk, broken grain and fine
+                  fractions. These streams still carry protein. Anurassaa upcycles them
+                  into an ingredient instead of letting that value get lost.
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Band 2: FERMENTED, NOT FORTIFIED. */}
-        <div className="nx-fermented-band" aria-label="Fermented, not fortified">
+        <motion.div
+          className="nx-fermented-band"
+          aria-label="Fermented, not fortified"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+        >
           <h2 className="nx-fermented-line nx-fermented-line--left">
             FERMENTED,
           </h2>
@@ -273,35 +290,58 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             NOT
           </h2>
           <div className="nx-fermented-bottom-row">
-            <p className="nx-micro-copy nx-fermented-note">
-              Natural fermentation unlocks bioavailable peptides and removes harsh
-              beany aromatics at the source—no chemical bleaches, masking flavor
-              systems, or synthetic binders required.
-            </p>
+            <div className="nx-fermented-aside">
+              <p className="nx-micro-copy nx-fermented-note">
+                Anurassaa uses natural microbial fermentation to turn pulse milling
+                byproducts into a high-purity protein isolate. The fermentation does the
+                work, so the ingredient list stays short.
+              </p>
+              <a href="#provenance-band" className="nx-process-cta">
+                FOLLOW THE PROCESS
+              </a>
+            </div>
             <h2 className="nx-fermented-line nx-fermented-line--right">
               FORTIFIED.
             </h2>
           </div>
-        </div>
+        </motion.div>
 
         {/* Band 3: PERFORMANCE & PROVENANCE IN ONE INGREDIENT. */}
-        <div className="nx-provenance-band">
-          <h2 className="nx-provenance-heading">
-            PERFORMANCE
-            <br />
-            &amp; PROVENANCE
-            <br />
-            IN ONE INGREDIENT.
-          </h2>
-          <p className="nx-micro-copy nx-provenance-note">
-            Every batch traces directly back to clean regional harvests, milled at low
-            temperatures so emulsification, aeration, and clean mouthfeel come built
-            right into the ingredient itself.
-          </p>
-        </div>
+        <motion.div
+          id="provenance-band"
+          className="nx-provenance-band"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="nx-provenance-stage">
+            <h2 className="nx-provenance-heading">
+              PERFORMANCE
+              <br />
+              &amp; PROVENANCE
+              <br />
+              IN ONE INGREDIENT.
+            </h2>
+            <p className="nx-micro-copy nx-provenance-note">
+              A brand should not have to choose between a protein that performs and a
+              protein with a story. Anurassaa is built to be both: high purity, easy
+              to formulate, and made from an upcycled input without synthetic
+              additives.
+            </p>
+          </div>
+        </motion.div>
 
         {/* Band 4: 3 Expandable Pillars */}
-        <div className="nx-pillars-band" role="region" aria-label="Key advantages">
+        <motion.div
+          className="nx-pillars-band"
+          role="region"
+          aria-label="Key advantages"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        >
           {PILLAR_ITEMS.map((item) => {
             const isOpen = openPillarId === item.id;
             return (
@@ -319,21 +359,51 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                 >
                   <span className="nx-pillar-spacer" aria-hidden="true" />
                   <span className="nx-pillar-title">{item.title}</span>
-                  <span className="nx-pillar-dots" aria-hidden="true">
-                    <span className="nx-pillar-dot" />
-                    <span className="nx-pillar-dot" />
+                  <span className="nx-pillar-pill" aria-hidden="true">
+                    <motion.svg
+                      viewBox="0 0 12 10"
+                      fill="none"
+                      className="nx-pillar-arrow"
+                      animate={{ rotate: isOpen ? 90 : 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <path
+                        d="M1 5h9.5M7 1.5L10.5 5 7 8.5"
+                        stroke="currentColor"
+                        strokeWidth="1.15"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </motion.svg>
                   </span>
                 </button>
-                {isOpen && (
-                  <p className="nx-pillar-body">{item.summary}</p>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <p className="nx-pillar-body">{item.summary}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Band 5: WHAT ANURASSAA STANDS FOR + Conversational Request Form */}
-        <div id="inquiry-form" className="nx-stands-band">
+        <motion.div
+          id="inquiry-form"
+          className="nx-stands-band"
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+        >
           <h2 className="nx-stands-heading">
             WHAT
             <br />
@@ -347,137 +417,151 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             onSubmit={handleInquirySubmit}
             noValidate
           >
-            <div className="nx-conv-top-meta">
-              <span className="nx-meta-label">LEAVE A REQUEST</span>
-              <span className="nx-meta-caption">
-                Tell us what you are building — we send lab samples worldwide.
-              </span>
-            </div>
-
             <div className="nx-conv-sentence">
-              <span>Hello! My name is</span>
-              <input
-                type="text"
-                aria-label="Your name"
-                placeholder="type..."
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="nx-inline-input nx-inline-input--md"
-              />
-              <span>, this is my email</span>
-              <input
-                type="email"
-                aria-label="Your email"
-                placeholder="type..."
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="nx-inline-input nx-inline-input--lg"
-              />
-              <br />
-              <span>and my phone number</span>
-              <input
-                type="tel"
-                aria-label="Your phone number"
-                placeholder="type..."
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="nx-inline-input nx-inline-input--md"
-              />
-              <br />
-              <span>I&apos;m the</span>
-              <span className="nx-role-group" role="radiogroup" aria-label="Your role">
-                {ROLE_OPTIONS.map((role) => (
-                  <button
-                    key={role}
-                    type="button"
-                    role="radio"
-                    aria-checked={selectedRole === role}
-                    onClick={() => setSelectedRole(role)}
-                    className={`nx-role-chip ${
-                      selectedRole === role ? "nx-role-chip--active" : ""
-                    }`}
-                  >
-                    {role}
-                  </button>
-                ))}
-              </span>
-              <br />
-              <span>I&apos;m interested in formulating on</span>
-              <input
-                type="text"
-                aria-label="Application you are formulating"
-                placeholder="type..."
-                value={interest}
-                onChange={(e) => setInterest(e.target.value)}
-                className="nx-inline-input nx-inline-input--xl"
-              />
+              <div className="nx-conv-line">
+                <span>Hello! My name is</span>
+                <input
+                  type="text"
+                  aria-label="Your name"
+                  placeholder="type..."
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="nx-inline-input nx-inline-input--md"
+                />
+                <span>, this is my email</span>
+                <input
+                  type="email"
+                  aria-label="Your email"
+                  placeholder="type..."
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="nx-inline-input nx-inline-input--fill"
+                />
+              </div>
+
+              <div className="nx-conv-line">
+                <span>and my phone number</span>
+                <input
+                  type="tel"
+                  aria-label="Your phone number"
+                  placeholder="type..."
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="nx-inline-input nx-inline-input--fill"
+                />
+              </div>
+
+              <div className="nx-conv-line">
+                <span>i&apos;m the</span>
+                <span className="nx-role-group" role="radiogroup" aria-label="Your role">
+                  {ROLE_OPTIONS.map((role) => (
+                    <button
+                      key={role}
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedRole === role}
+                      onClick={() => setSelectedRole(role)}
+                      className={`nx-role-chip ${
+                        selectedRole === role ? "nx-role-chip--active" : ""
+                      }`}
+                    >
+                      <span className="nx-role-radio" aria-hidden="true" />
+                      <span>{role}</span>
+                    </button>
+                  ))}
+                </span>
+              </div>
+
+              <div className="nx-conv-line">
+                <span>I&apos;m interested in formulating on</span>
+                <input
+                  type="text"
+                  aria-label="Application you are formulating"
+                  placeholder="type..."
+                  value={interest}
+                  onChange={(e) => setInterest(e.target.value)}
+                  className="nx-inline-input nx-inline-input--fill"
+                />
+              </div>
             </div>
 
-            {formError && (
-              <p className="nx-form-feedback nx-form-feedback--error" role="alert">
-                {formError}
-                <button
-                  type="button"
-                  onClick={() => setFormError(null)}
-                  className="nx-feedback-close"
-                  aria-label="Dismiss error"
+            <AnimatePresence>
+              {formError && (
+                <motion.p
+                  className="nx-form-feedback nx-form-feedback--error"
+                  role="alert"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <CloseIcon size={12} />
-                </button>
-              </p>
-            )}
+                  {formError}
+                  <button
+                    type="button"
+                    onClick={() => setFormError(null)}
+                    className="nx-feedback-close"
+                    aria-label="Dismiss error"
+                  >
+                    <CloseIcon size={12} />
+                  </button>
+                </motion.p>
+              )}
 
-            {formSuccess && (
-              <p className="nx-form-feedback nx-form-feedback--ok" role="status">
-                {formSuccess}
-              </p>
-            )}
+              {formSuccess && (
+                <motion.p
+                  className="nx-form-feedback nx-form-feedback--ok"
+                  role="status"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {formSuccess}
+                </motion.p>
+              )}
+            </AnimatePresence>
 
             <div className="nx-conv-bottom-row">
               <div className="nx-conv-legal">
-                <label className="nx-legal-check">
-                  <input
-                    type="checkbox"
-                    checked={acceptedPrivacy}
-                    onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-                  />
-                  <span>
-                    By hitting the button, you agree to our{" "}
-                    <a href="#terms" onClick={(e) => e.preventDefault()}>
-                      Terms of Use
-                    </a>{" "}
-                    and{" "}
-                    <a href="#privacy" onClick={(e) => e.preventDefault()}>
-                      Privacy Policy
-                    </a>
-                  </span>
-                </label>
+                <p className="nx-legal-note">
+                  By clicking the button, you agree to discover
+                  <br />
+                  market{" "}
+                  <a href="#terms" onClick={(e) => e.preventDefault()}>
+                    Terms of Use
+                  </a>{" "}
+                  and{" "}
+                  <a href="#privacy" onClick={(e) => e.preventDefault()}>
+                    Privacy Policy
+                  </a>{" "}
+                  .
+                </p>
                 <button
                   type="submit"
                   disabled={isSubmitting}
                   className="nx-send-btn"
                 >
-                  {isSubmitting ? "SENDING..." : "SEND REQUEST"}
+                  {isSubmitting ? "SENDING..." : "SUBMIT"}
                 </button>
               </div>
 
               <div className="nx-direct-contact">
                 <div className="nx-contact-block">
                   <span className="nx-contact-kicker">PHONE</span>
-                  <a href="tel:+919820000000" className="nx-contact-val">
-                    +91 98200 00000
+                  <a href="tel:+919876543210" className="nx-contact-val">
+                    +91 98765 43210
                   </a>
                 </div>
                 <div className="nx-contact-block">
                   <span className="nx-contact-kicker">E-MAIL</span>
-                  <a href="mailto:hello@anurassaa.com" className="nx-contact-val">
-                    hello@anurassaa.com
+                  <a href="mailto:anurassaa67@gmail.com" className="nx-contact-val">
+                    anurassaa67@gmail.com
                   </a>
                 </div>
               </div>
             </div>
           </form>
-        </div>
+        </motion.div>
 
         {/* Band 6: Editorial Footer */}
         <footer className="nx-footer" aria-label="Footer">
@@ -485,19 +569,29 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             <div className="nx-footer-col">
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">E-MAIL</span>
-                <a href="mailto:hello@anurassaa.com" className="nx-footer-link">
-                  hello@anurassaa.com
+                <a href="mailto:anurassaa67@gmail.com" className="nx-footer-link">
+                  anurassaa67@gmail.com
                 </a>
               </div>
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">PHONE</span>
-                <a href="tel:+919820000000" className="nx-footer-link">
-                  +91 98200 00000
+                <a href="tel:+919876543210" className="nx-footer-link">
+                  +91 98765 43210
                 </a>
               </div>
             </div>
 
-            <div className="nx-footer-col">
+            <div className="nx-footer-emblem-wrap" aria-hidden="true">
+              <Image
+                src="/images/footer-emblem.png"
+                alt=""
+                width={132}
+                height={132}
+                className="nx-footer-emblem-img"
+              />
+            </div>
+
+            <div className="nx-footer-col nx-footer-col--social">
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">SOCIAL</span>
                 <a
@@ -508,31 +602,14 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                   Instagram
                 </a>
                 <a
-                  href="#linkedin"
+                  href="#whatsapp"
                   onClick={(e) => e.preventDefault()}
                   className="nx-footer-link"
                 >
-                  LinkedIn
+                  Whatsapp
                 </a>
               </div>
             </div>
-
-            <form className="nx-newsletter" onSubmit={handleNewsletterSubmit}>
-              <span className="nx-newsletter-label">Newsletter</span>
-              <div className="nx-newsletter-box">
-                <input
-                  type="email"
-                  aria-label="Email for newsletter"
-                  placeholder="YOUR EMAIL"
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  className="nx-newsletter-input"
-                />
-                <button type="submit" className="nx-newsletter-send">
-                  {newsletterSent ? "DONE" : "SEND"}
-                </button>
-              </div>
-            </form>
           </div>
 
           <div className="nx-footer-bottom">

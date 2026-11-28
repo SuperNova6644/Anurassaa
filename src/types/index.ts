@@ -42,6 +42,7 @@ export interface HeaderAndHeroProps {
   backgroundImageUrl?: string;
   heroImageUrl?: string;
   heroImageAlt?: string;
+  cardItems?: FactBandItem[];
   ctaLabel?: string;
   ctaHoverLabel?: string;
   homeLabel?: string;
@@ -94,6 +95,11 @@ export interface FactBandProps {
   isMarqueePaused?: boolean;
   hiddenPotIndex?: number | null;
   registerPotSlotRef?: (index: number, el: HTMLDivElement | null) => void;
+  registerCardSlotRef?: (
+    itemId: string,
+    index: number,
+    el: HTMLDivElement | null
+  ) => void;
   onRequestSample?: () => void;
   className?: string;
 }

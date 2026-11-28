@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
-import { AnurassaFlowProps } from "@/types";
+import Lenis from "lenis";
+import { MotionConfig } from "framer-motion";
+import { AnurassaFlowProps, FactBandItem } from "@/types";
 import { HeaderAndHero, SampleRequestModal } from "../HeaderAndHero";
 import { FactBand, DEFAULT_FACT_BAND_ITEMS } from "../FactBand";
 import { NextStorySection } from "../NextStorySection";
 
-type PotPhase = "hero" | "scrolling" | "docked";
+type BridgeStage = "hero" | "scrolling" | "docked";
 
 function easeSmoothScroll(t: number): number {
   const sine = -(Math.cos(Math.PI * t) - 1) / 2;
@@ -29,36 +31,102 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
   className = "",
 }) => {
   const [isSampleModalOpen, setIsSampleModalOpen] = useState(false);
-  const [potPhase, setPotPhase] = useState<PotPhase>("hero");
-  const [hasDockedOnce, setHasDockedOnce] = useState(false);
+  const [isMarqueePaused, setIsMarqueePaused] = useState(true);
   const [isNextStageActive, setIsNextStageActive] = useState(false);
 
   const flowRef = useRef<HTMLDivElement | null>(null);
   const heroPotSlotRef = useRef<HTMLDivElement | null>(null);
   const transitionStageRef = useRef<HTMLDivElement | null>(null);
-  const bandPotSlotsRef = useRef<(HTMLDivElement | null)[]>([
-    null,
-    null,
-    null,
-    null,
-  ]);
+  const bandCardSlotsRef = useRef<Record<string, (HTMLDivElement | null)[]>>({});
+  const hiddenSlotElRef = useRef<HTMLDivElement | null>(null);
   const bridgeRef = useRef<HTMLDivElement | null>(null);
 
-  const phaseRef = useRef<PotPhase>("hero");
-  const hasDockedRef = useRef<boolean>(false);
+  const firstIdx = Math.max(
+    0,
+    factItems.findIndex((item) => item.isHeroPot)
+  );
+  const initialCard = factItems[firstIdx] ?? DEFAULT_FACT_BAND_ITEMS[1];
+
+  const CENTER_SLOT_INDEX = 1;
+
+  const activeFlightRef = useRef<{ card: FactBandItem; copyIdx: number }>({
+    card: initialCard,
+    copyIdx: CENTER_SLOT_INDEX,
+  });
+  const stageRef = useRef<BridgeStage>("hero");
   const isNextStageActiveRef = useRef<boolean>(false);
+  const isMarqueePausedRef = useRef<boolean>(true);
   const smoothProgressRef = useRef<number>(0);
   const smoothRevealRef = useRef<number>(0);
   const lastFrameTimeRef = useRef<number>(0);
   const dockedAtRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+  const onScrollSyncRef = useRef<(() => void) | null>(null);
 
-  // Center slot (copy index 1) in FactBand where pot1 lands before the loop starts
-  const CENTER_SLOT_INDEX = 1;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const registerPotSlotRef = useCallback(
-    (copyIdx: number, el: HTMLDivElement | null) => {
-      bandPotSlotsRef.current[copyIdx] = el;
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on("scroll", () => {
+      onScrollSyncRef.current?.();
+    });
+
+    const handleAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest(
+        'a[href^="#"]'
+      ) as HTMLAnchorElement | null;
+      if (!target) return;
+      const hash = target.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const dest = document.querySelector(hash);
+      if (dest instanceof HTMLElement) {
+        e.preventDefault();
+        lenis.scrollTo(dest, { duration: 1.15 });
+      }
+    };
+
+    document.addEventListener("click", handleAnchorClick);
+
+    let lenisRaf = 0;
+    const onRaf = (time: number) => {
+      lenis.raf(time);
+      lenisRaf = window.requestAnimationFrame(onRaf);
+    };
+    lenisRaf = window.requestAnimationFrame(onRaf);
+
+    return () => {
+      window.cancelAnimationFrame(lenisRaf);
+      document.removeEventListener("click", handleAnchorClick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (isSampleModalOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [isSampleModalOpen]);
+
+  const registerCardSlotRef = useCallback(
+    (itemId: string, copyIdx: number, el: HTMLDivElement | null) => {
+      if (!bandCardSlotsRef.current[itemId]) {
+        bandCardSlotsRef.current[itemId] = [null, null, null, null];
+      }
+      bandCardSlotsRef.current[itemId][copyIdx] = el;
     },
     []
   );
@@ -67,6 +135,84 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const syncHiddenFactSlot = (slotToHide: HTMLDivElement | null) => {
+      const prevEl = hiddenSlotElRef.current;
+      if (prevEl && prevEl !== slotToHide) {
+        prevEl.removeAttribute("data-bridge-hidden");
+      }
+      if (slotToHide && slotToHide.getAttribute("data-bridge-hidden") !== "true") {
+        slotToHide.setAttribute("data-bridge-hidden", "true");
+      }
+      hiddenSlotElRef.current = slotToHide;
+    };
+
+    const setMarqueePaused = (paused: boolean) => {
+      if (isMarqueePausedRef.current !== paused) {
+        isMarqueePausedRef.current = paused;
+        setIsMarqueePaused(paused);
+      }
+    };
+
+    const findBestCenteredCard = (): { card: FactBandItem; copyIdx: number } => {
+      const vpCenter = (window.innerWidth || 1280) / 2;
+      let bestCard = initialCard;
+      let bestCopy = CENTER_SLOT_INDEX;
+      let bestDist = Number.POSITIVE_INFINITY;
+
+      for (const card of factItems) {
+        const copies = bandCardSlotsRef.current[card.id];
+        if (!copies) continue;
+        for (let i = 0; i < copies.length; i += 1) {
+          const el = copies[i];
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 0) continue;
+          const dist = Math.abs(rect.left + rect.width / 2 - vpCenter);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestCard = card;
+            bestCopy = i;
+          }
+        }
+      }
+
+      return { card: bestCard, copyIdx: bestCopy };
+    };
+
+    const getSlotEl = (itemId: string, copyIdx: number): HTMLDivElement | null => {
+      return bandCardSlotsRef.current[itemId]?.[copyIdx] ?? null;
+    };
+
+    const paintBridgeCard = (
+      bridgeEl: HTMLDivElement,
+      cardId: string,
+      isHeroPot: boolean,
+      heroRect: DOMRect,
+      bandRect: DOMRect,
+      t: number,
+      fadeOut: boolean
+    ) => {
+      const x = lerp(heroRect.left, bandRect.left, t);
+      const y = lerp(heroRect.top, bandRect.top, t);
+      const scaleX = lerp(heroRect.width / bandRect.width, 1, t);
+      const scaleY = lerp(heroRect.height / bandRect.height, 1, t);
+      const deg = isHeroPot ? lerp(0, 10.3, t) : lerp(-10.3, 0, t);
+      const innerScale = isHeroPot ? lerp(1, 1.17, t) : lerp(0.86, 1, t);
+
+      bridgeEl.dataset.activeCard = cardId;
+      bridgeEl.style.setProperty("--pot-base-w", `${bandRect.width.toFixed(2)}px`);
+      bridgeEl.style.setProperty("--pot-base-h", `${bandRect.height.toFixed(2)}px`);
+      bridgeEl.style.setProperty("--pot-x", `${x.toFixed(2)}px`);
+      bridgeEl.style.setProperty("--pot-y", `${y.toFixed(2)}px`);
+      bridgeEl.style.setProperty("--pot-card-sx", `${scaleX.toFixed(4)}`);
+      bridgeEl.style.setProperty("--pot-card-sy", `${scaleY.toFixed(4)}`);
+      bridgeEl.style.setProperty("--pot-deg", `${deg.toFixed(3)}deg`);
+      bridgeEl.style.setProperty("--pot-scale", `${innerScale.toFixed(4)}`);
+      bridgeEl.style.transition = fadeOut ? "opacity 0.14s ease-out" : "none";
+      bridgeEl.style.visibility = "visible";
+      bridgeEl.style.opacity = fadeOut ? "0" : "1";
+    };
 
     const updateBridge = (now: number) => {
       const flowEl = flowRef.current;
@@ -136,45 +282,13 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
       const isRevealSettling = Math.abs(rawNextReveal - r) > 0.0004;
 
       if (prefersReducedMotion) {
-        if (phaseRef.current !== "hero") {
-          phaseRef.current = "hero";
-          setPotPhase("hero");
-        }
+        flowEl.dataset.heroCard = initialCard.id;
+        flowEl.dataset.heroHidden = "false";
+        syncHiddenFactSlot(null);
+        setMarqueePaused(true);
         rafRef.current = isRevealSettling
           ? window.requestAnimationFrame(updateBridge)
           : null;
-        return;
-      }
-
-      // One-time lock: once pot1 has docked into the Fact Band loop, never return to Hero
-      if (hasDockedRef.current) {
-        const isCrossfadingOut = now - dockedAtRef.current < 160;
-        const chosenSlot = bandPotSlotsRef.current[CENTER_SLOT_INDEX];
-        if (isCrossfadingOut && bridgeEl && chosenSlot) {
-          const bandRect = chosenSlot.getBoundingClientRect();
-          bridgeEl.style.setProperty("--pot-base-w", `${bandRect.width.toFixed(2)}px`);
-          bridgeEl.style.setProperty("--pot-base-h", `${bandRect.height.toFixed(2)}px`);
-          bridgeEl.style.setProperty("--pot-x", `${bandRect.left.toFixed(2)}px`);
-          bridgeEl.style.setProperty("--pot-y", `${bandRect.top.toFixed(2)}px`);
-          bridgeEl.style.setProperty("--pot-card-scale", "1");
-          bridgeEl.style.setProperty("--pot-deg", "10.3deg");
-          bridgeEl.style.setProperty("--pot-scale", "1.17");
-          bridgeEl.style.transition = "opacity 0.14s ease-out";
-          bridgeEl.style.visibility = "visible";
-          bridgeEl.style.opacity = "0";
-          rafRef.current = window.requestAnimationFrame(updateBridge);
-        } else {
-          if (bridgeEl) {
-            bridgeEl.style.opacity = "0";
-            bridgeEl.style.visibility = "hidden";
-          }
-          if (isRevealSettling) {
-            rafRef.current = window.requestAnimationFrame(updateBridge);
-          } else {
-            lastFrameTimeRef.current = 0;
-            rafRef.current = null;
-          }
-        }
         return;
       }
 
@@ -190,61 +304,83 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
 
       const progress = smoothProgressRef.current;
 
-      const chosenSlot = bandPotSlotsRef.current[CENTER_SLOT_INDEX];
-      const heroRect = heroEl.getBoundingClientRect();
-      const bandRect = chosenSlot ? chosenSlot.getBoundingClientRect() : null;
-
-      let nextPhase: PotPhase = "scrolling";
+      let nextStage: BridgeStage = "scrolling";
       if (progress >= 0.994 && rawProgress >= 0.994) {
-        nextPhase = "docked";
+        nextStage = "docked";
       } else if (progress <= 0.003 && rawProgress <= 0.003) {
-        nextPhase = "hero";
+        nextStage = "hero";
       }
 
-      if (nextPhase !== phaseRef.current) {
-        if (nextPhase === "docked") {
+      const prevStage = stageRef.current;
+      if (nextStage !== prevStage) {
+        if (nextStage === "docked") {
           dockedAtRef.current = now;
-          hasDockedRef.current = true;
-          setHasDockedOnce(true);
+          setMarqueePaused(false);
+        } else {
+          if (prevStage === "docked") {
+            // Returning from Page 2 to Page 1: pick the single card currently centered in FactBand
+            activeFlightRef.current = findBestCenteredCard();
+          } else if (nextStage === "hero" && prevStage === "scrolling") {
+            dockedAtRef.current = now;
+          }
+          setMarqueePaused(true);
         }
-        phaseRef.current = nextPhase;
-        setPotPhase(nextPhase);
+        stageRef.current = nextStage;
       }
 
-      const nextMaskAlpha =
-        nextPhase === "docked" ? 0 : Math.max(0, Math.min(1, 1 - progress / 0.22));
-      flowEl.style.setProperty("--wordmark-mask-alpha", nextMaskAlpha.toFixed(3));
+      const { card, copyIdx } = activeFlightRef.current;
+      const slotEl = getSlotEl(card.id, copyIdx);
+      const rawHeroRect = heroEl.getBoundingClientRect();
+      const unrotatedW = heroEl.offsetWidth || rawHeroRect.width;
+      const unrotatedH = heroEl.offsetHeight || rawHeroRect.height;
+      const heroRect = new DOMRect(
+        rawHeroRect.left + (rawHeroRect.width - unrotatedW) / 2,
+        rawHeroRect.top + (rawHeroRect.height - unrotatedH) / 2,
+        unrotatedW,
+        unrotatedH
+      );
+      const bandRect = slotEl ? slotEl.getBoundingClientRect() : null;
+
+      flowEl.dataset.heroCard = card.id;
+      flowEl.dataset.heroHidden = nextStage === "hero" ? "false" : "true";
+
+      const maskAlpha =
+        nextStage === "docked" ? 0 : Math.max(0, Math.min(1, 1 - progress / 0.22));
+      flowEl.style.setProperty("--wordmark-mask-alpha", maskAlpha.toFixed(3));
+
+      if (nextStage === "docked") {
+        syncHiddenFactSlot(null);
+      } else {
+        syncHiddenFactSlot(slotEl);
+      }
 
       const isCrossfadingOut =
-        nextPhase === "docked" && now - dockedAtRef.current < 160;
+        (nextStage === "docked" || nextStage === "hero") &&
+        now - dockedAtRef.current < 160;
 
       let bridgePainted = false;
       if (
-        (nextPhase === "scrolling" || isCrossfadingOut) &&
+        (nextStage === "scrolling" || isCrossfadingOut) &&
         bridgeEl &&
         bandRect &&
         heroRect.width > 10 &&
         bandRect.width > 10
       ) {
-        const t = nextPhase === "docked" ? 1 : easeSmoothScroll(progress);
-        const x = lerp(heroRect.left, bandRect.left, t);
-        const y = lerp(heroRect.top, bandRect.top, t);
-        const initialScale = heroRect.width / bandRect.width;
-        const cardScale = lerp(initialScale, 1, t);
-        const deg = lerp(0, 10.3, t);
-        const innerScale = lerp(1, 1.17, t);
-
-        bridgeEl.style.setProperty("--pot-base-w", `${bandRect.width.toFixed(2)}px`);
-        bridgeEl.style.setProperty("--pot-base-h", `${bandRect.height.toFixed(2)}px`);
-        bridgeEl.style.setProperty("--pot-x", `${x.toFixed(2)}px`);
-        bridgeEl.style.setProperty("--pot-y", `${y.toFixed(2)}px`);
-        bridgeEl.style.setProperty("--pot-card-scale", `${cardScale.toFixed(4)}`);
-        bridgeEl.style.setProperty("--pot-deg", `${deg.toFixed(3)}deg`);
-        bridgeEl.style.setProperty("--pot-scale", `${innerScale.toFixed(4)}`);
-        bridgeEl.style.transition =
-          nextPhase === "docked" ? "opacity 0.14s ease-out" : "none";
-        bridgeEl.style.visibility = "visible";
-        bridgeEl.style.opacity = nextPhase === "docked" ? "0" : "1";
+        const t =
+          nextStage === "docked"
+            ? 1
+            : nextStage === "hero"
+              ? 0
+              : easeSmoothScroll(progress);
+        paintBridgeCard(
+          bridgeEl,
+          card.id,
+          Boolean(card.isHeroPot),
+          heroRect,
+          bandRect,
+          t,
+          nextStage !== "scrolling"
+        );
         bridgePainted = true;
       }
 
@@ -255,7 +391,7 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
 
       const isStillSettling = Math.abs(rawProgress - progress) > 0.0005;
       if (
-        phaseRef.current === "scrolling" ||
+        nextStage === "scrolling" ||
         isCrossfadingOut ||
         isStillSettling ||
         isRevealSettling
@@ -274,24 +410,27 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
       }
     };
 
+    onScrollSyncRef.current = handleScrollOrResize;
     updateBridge(performance.now());
     window.addEventListener("scroll", handleScrollOrResize, { passive: true });
     window.addEventListener("resize", handleScrollOrResize, { passive: true });
 
     return () => {
+      onScrollSyncRef.current = null;
       window.removeEventListener("scroll", handleScrollOrResize);
       window.removeEventListener("resize", handleScrollOrResize);
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
     };
-  }, []);
-
-  const isPotPermanentlyInFactBand = hasDockedOnce || potPhase === "docked";
+  }, [factItems, initialCard]);
 
   return (
-    <main
-      ref={flowRef}
+    <MotionConfig reducedMotion="user">
+      <main
+        ref={flowRef}
+      data-hero-card={initialCard.id}
+      data-hero-hidden="false"
       className={`anurassa-flow-root ${
         isNextStageActive ? "anurassa-flow-root--next-active" : ""
       } ${className}`}
@@ -315,8 +454,9 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
           brandName={brandName}
           brandIconUrl={brandIconUrl}
           heroImageUrl={heroImageUrl}
+          cardItems={factItems}
           hideBackground
-          hideHeroPot={isPotPermanentlyInFactBand || potPhase !== "hero"}
+          hideHeroPot={false}
           isModalOpen={isSampleModalOpen}
           heroPotSlotRef={heroPotSlotRef}
           onOpenSampleModal={() => setIsSampleModalOpen(true)}
@@ -344,9 +484,9 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
           <FactBand
             items={factItems}
             hideBackground
-            isMarqueePaused={!hasDockedOnce}
-            hiddenPotIndex={isPotPermanentlyInFactBand ? null : CENTER_SLOT_INDEX}
-            registerPotSlotRef={registerPotSlotRef}
+            isMarqueePaused={isMarqueePaused}
+            hiddenPotIndex={null}
+            registerCardSlotRef={registerCardSlotRef}
             onRequestSample={() => setIsSampleModalOpen(true)}
           />
 
@@ -376,17 +516,32 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
       {/* Section 3+: Pulls straight into the rising eclipse so the page is never empty */}
       <NextStorySection onSampleSubmit={onSampleSubmit} />
 
-      {/* GPU-Accelerated Scroll Bridge for one-time pot1 Hero -> Fact Band Center Handoff */}
-      <div ref={bridgeRef} className="hh-pot-bridge" aria-hidden="true">
-        <Image
-          src={heroImageUrl}
-          alt=""
-          fill
-          loading="eager"
-          decoding="async"
-          sizes="(max-width: 900px) 60vw, 31vw"
-          className="hh-pot-bridge-img"
-        />
+      {/* GPU-Accelerated Bidirectional Scroll Bridge for Hero <-> Fact Band Card Handoff */}
+      <div
+        ref={bridgeRef}
+        data-active-card={initialCard.id}
+        className="hh-pot-bridge"
+        aria-hidden="true"
+      >
+        {factItems.map((card) => (
+          <span
+            key={card.id}
+            data-card-id={card.id}
+            className="hh-pot-bridge-layer"
+          >
+            <Image
+              src={card.imageUrl}
+              alt=""
+              fill
+              loading="eager"
+              decoding="async"
+              sizes="(max-width: 900px) 60vw, 31vw"
+              className={`hh-pot-bridge-img ${
+                card.isHeroPot ? "" : "hh-pot-bridge-img--cover"
+              }`}
+            />
+          </span>
+        ))}
       </div>
 
       <SampleRequestModal
@@ -394,7 +549,8 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
         onClose={() => setIsSampleModalOpen(false)}
         onCustomSubmit={onSampleSubmit}
       />
-    </main>
+      </main>
+    </MotionConfig>
   );
 };
 
