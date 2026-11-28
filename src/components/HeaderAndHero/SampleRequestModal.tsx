@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   SampleRequestFormData,
   SampleRequestValidationErrors,
@@ -48,8 +49,6 @@ export const SampleRequestModal: React.FC<SampleRequestModalProps> = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const validateField = (
     field: keyof SampleRequestFormData,
@@ -202,19 +201,29 @@ export const SampleRequestModal: React.FC<SampleRequestModalProps> = ({
   };
 
   return (
-    <div
-      className="hh-modal-backdrop"
-      onClick={onClose}
-      role="presentation"
-    >
-      <div
-        className="hh-modal-card"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="sample-modal-title"
-        aria-describedby="sample-modal-description"
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="hh-modal-backdrop"
+          onClick={onClose}
+          role="presentation"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <motion.div
+            className="hh-modal-card"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sample-modal-title"
+            aria-describedby="sample-modal-description"
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          >
         <div className="hh-modal-header">
           <div className="hh-modal-badge">
             <SparkleIcon size={14} />
@@ -444,8 +453,10 @@ export const SampleRequestModal: React.FC<SampleRequestModalProps> = ({
             </button>
           </form>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

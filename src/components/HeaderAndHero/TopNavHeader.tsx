@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   TEXT_ICON_VARIATIONS,
   SoundEqualizerIcon,
@@ -239,62 +240,69 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
       </div>
 
       {/* Accessible Collapsible Navigation Drawer */}
-      <div
-        id="hh-navigation-drawer"
-        className={`hh-nav-drawer ${isMenuOpen ? "hh-nav-drawer--open" : ""}`}
-        role="region"
-        aria-label="Expanded navigation menu"
-        hidden={!isMenuOpen}
-      >
-        <div className="hh-nav-drawer-card">
-          <div className="hh-nav-drawer-header">
-            <span className="hh-nav-drawer-kicker">Explore {brandName}</span>
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen(false)}
-              className="hh-nav-drawer-close"
-              aria-label="Close navigation menu"
-            >
-              <CloseIcon size={18} />
-            </button>
-          </div>
-          <ul className="hh-nav-drawer-list" role="list">
-            <li>
-              <a
-                href="#hero-stage"
-                onClick={() => setIsMenuOpen(false)}
-                className="hh-nav-drawer-item"
-              >
-                <span>Home</span>
-                <span className="hh-nav-drawer-meta">Hero Overview</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="#fact-band"
-                onClick={() => setIsMenuOpen(false)}
-                className="hh-nav-drawer-item"
-              >
-                <span>Catalogue &amp; Facts</span>
-                <span className="hh-nav-drawer-meta">Clean-Label Protein</span>
-              </a>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMenuOpen(false);
-                  onOpenSampleModal?.();
-                }}
-                className="hh-nav-drawer-item"
-              >
-                <span>Contact &amp; Inquiries</span>
-                <span className="hh-nav-drawer-meta">Formulation Team</span>
-              </button>
-            </li>
-          </ul>
-        </div>
-      </div>
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            id="hh-navigation-drawer"
+            className="hh-nav-drawer hh-nav-drawer--open"
+            role="region"
+            aria-label="Expanded navigation menu"
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="hh-nav-drawer-card">
+              <div className="hh-nav-drawer-header">
+                <span className="hh-nav-drawer-kicker">Explore {brandName}</span>
+                <button
+                  type="button"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="hh-nav-drawer-close"
+                  aria-label="Close navigation menu"
+                >
+                  <CloseIcon size={18} />
+                </button>
+              </div>
+              <ul className="hh-nav-drawer-list" role="list">
+                <li>
+                  <a
+                    href="#hero-stage"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="hh-nav-drawer-item"
+                  >
+                    <span>Home</span>
+                    <span className="hh-nav-drawer-meta">Hero Overview</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#fact-band"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="hh-nav-drawer-item"
+                  >
+                    <span>Catalogue &amp; Facts</span>
+                    <span className="hh-nav-drawer-meta">Clean-Label Protein</span>
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onOpenSampleModal?.();
+                    }}
+                    className="hh-nav-drawer-item"
+                  >
+                    <span>Contact &amp; Inquiries</span>
+                    <span className="hh-nav-drawer-meta">Formulation Team</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
