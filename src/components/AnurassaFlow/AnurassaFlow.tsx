@@ -429,126 +429,125 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
     <MotionConfig reducedMotion="user">
       <main
         ref={flowRef}
-      data-hero-card={initialCard.id}
-      data-hero-hidden="false"
-      className={`anurassa-flow-root ${
-        isNextStageActive ? "anurassa-flow-root--next-active" : ""
-      } ${className}`}
-      role="main"
-    >
-      {/* Section 1: 1. Header and hero (Top Half of bg_whole.png) */}
-      <div className="anurassa-hero-band">
-        <div className="anurassa-bg-slice anurassa-bg-slice--top" aria-hidden="true">
-          <Image
-            src={backgroundImageUrl}
-            alt=""
-            fill
-            preload
-            sizes="100vw"
-            quality={75}
-            className="anurassa-flow-bg-img"
-          />
-        </div>
-
-        <HeaderAndHero
-          brandName={brandName}
-          brandIconUrl={brandIconUrl}
-          heroImageUrl={heroImageUrl}
-          cardItems={factItems}
-          hideBackground
-          hideHeroPot={false}
-          isModalOpen={isSampleModalOpen}
-          heroPotSlotRef={heroPotSlotRef}
-          onOpenSampleModal={() => setIsSampleModalOpen(true)}
-        />
-      </div>
-
-      {/* Section 2 -> Section 3 Sticky Eclipse Transition Stage */}
-      {/* Section 2 & Sticky Eclipse Portal Transition */}
-      <div ref={transitionStageRef} className="fb-eclipse-stage">
-        <div className="fb-eclipse-sticky">
-          {/* Bottom Half of bg_whole.png pinned seamlessly behind Fact Band */}
-          <div className="anurassa-bg-slice anurassa-bg-slice--bottom" aria-hidden="true">
+        data-hero-card={initialCard.id}
+        data-hero-hidden="false"
+        className={`anurassa-flow-root ${
+          isNextStageActive ? "anurassa-flow-root--next-active" : ""
+        } ${className}`}
+        role="main"
+      >
+        {/* Section 1: 1. Header and hero (Top Half of bg_whole.png) */}
+        <div className="anurassa-hero-band">
+          <div className="anurassa-bg-slice anurassa-bg-slice--top" aria-hidden="true">
             <Image
               src={backgroundImageUrl}
               alt=""
               fill
-              loading="eager"
-              decoding="async"
+              preload
               sizes="100vw"
               quality={75}
               className="anurassa-flow-bg-img"
             />
           </div>
 
-          <FactBand
-            items={factItems}
+          <HeaderAndHero
+            brandName={brandName}
+            brandIconUrl={brandIconUrl}
+            heroImageUrl={heroImageUrl}
+            cardItems={factItems}
             hideBackground
-            isMarqueePaused={isMarqueePaused}
-            hiddenPotIndex={null}
-            registerCardSlotRef={registerCardSlotRef}
-            onRequestSample={() => setIsSampleModalOpen(true)}
+            hideHeroPot={false}
+            isModalOpen={isSampleModalOpen}
+            heroPotSlotRef={heroPotSlotRef}
+            onOpenSampleModal={() => setIsSampleModalOpen(true)}
           />
-
-          {/* Soft Feathered Expanding Eclipse Portal revealing Section 3 */}
-          <div className="ns-eclipse-dome" aria-hidden="true" />
         </div>
-      </div>
 
-      {/* Seamless Fixed 5% next-bg.png Wash (single continuous layer with zero horizontal seam) */}
-      <div
-        id="next-stage"
-        className="ns-wash-overlay ns-wash-overlay--fixed"
-        aria-hidden="true"
-      >
-        <Image
-          src={nextBackgroundImageUrl}
-          alt=""
-          fill
-          loading="eager"
-          decoding="async"
-          sizes="100vw"
-          quality={75}
-          className="ns-bg-image"
-        />
-      </div>
+        {/* Section 2 -> Section 3 Sticky Eclipse Transition Stage */}
+        <div ref={transitionStageRef} className="fb-eclipse-stage">
+          <div className="fb-eclipse-sticky">
+            {/* Bottom Half of bg_whole.png pinned seamlessly behind Fact Band */}
+            <div className="anurassa-bg-slice anurassa-bg-slice--bottom" aria-hidden="true">
+              <Image
+                src={backgroundImageUrl}
+                alt=""
+                fill
+                loading="eager"
+                decoding="async"
+                sizes="100vw"
+                quality={75}
+                className="anurassa-flow-bg-img"
+              />
+            </div>
 
-      {/* Section 3+: Pulls straight into the rising eclipse so the page is never empty */}
-      <NextStorySection onSampleSubmit={onSampleSubmit} />
-
-      {/* GPU-Accelerated Bidirectional Scroll Bridge for Hero <-> Fact Band Card Handoff */}
-      <div
-        ref={bridgeRef}
-        data-active-card={initialCard.id}
-        className="hh-pot-bridge"
-        aria-hidden="true"
-      >
-        {factItems.map((card) => (
-          <span
-            key={card.id}
-            data-card-id={card.id}
-            className="hh-pot-bridge-layer"
-          >
-            <Image
-              src={card.imageUrl}
-              alt=""
-              fill
-              loading="eager"
-              decoding="async"
-              sizes="(max-width: 900px) 60vw, 31vw"
-              className={`hh-pot-bridge-img ${
-                card.isHeroPot ? "" : "hh-pot-bridge-img--cover"
-              }`}
+            <FactBand
+              items={factItems}
+              hideBackground
+              isMarqueePaused={isMarqueePaused}
+              hiddenPotIndex={null}
+              registerCardSlotRef={registerCardSlotRef}
+              onRequestSample={() => setIsSampleModalOpen(true)}
             />
-          </span>
-        ))}
-      </div>
 
-      <SampleRequestModal
-        isOpen={isSampleModalOpen}
-        onClose={() => setIsSampleModalOpen(false)}
-        onCustomSubmit={onSampleSubmit}
-      />
+            {/* Soft Feathered Expanding Eclipse Portal revealing Section 3 */}
+            <div className="ns-eclipse-dome" aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Seamless Fixed 5% next-bg.png Wash (single continuous layer with zero horizontal seam) */}
+        <div
+          id="next-stage"
+          className="ns-wash-overlay ns-wash-overlay--fixed"
+          aria-hidden="true"
+        >
+          <Image
+            src={nextBackgroundImageUrl}
+            alt=""
+            fill
+            loading="eager"
+            decoding="async"
+            sizes="100vw"
+            quality={75}
+            className="ns-bg-image"
+          />
+        </div>
+
+        {/* Section 3+: Pulls straight into the rising eclipse so the page is never empty */}
+        <NextStorySection onSampleSubmit={onSampleSubmit} />
+
+        {/* GPU-Accelerated Bidirectional Scroll Bridge for Hero <-> Fact Band Card Handoff */}
+        <div
+          ref={bridgeRef}
+          data-active-card={initialCard.id}
+          className="hh-pot-bridge"
+          aria-hidden="true"
+        >
+          {factItems.map((card) => (
+            <span
+              key={card.id}
+              data-card-id={card.id}
+              className="hh-pot-bridge-layer"
+            >
+              <Image
+                src={card.imageUrl}
+                alt=""
+                fill
+                loading="eager"
+                decoding="async"
+                sizes="(max-width: 900px) 60vw, 31vw"
+                className={`hh-pot-bridge-img ${
+                  card.isHeroPot ? "" : "hh-pot-bridge-img--cover"
+                }`}
+              />
+            </span>
+          ))}
+        </div>
+
+        <SampleRequestModal
+          isOpen={isSampleModalOpen}
+          onClose={() => setIsSampleModalOpen(false)}
+          onCustomSubmit={onSampleSubmit}
+        />
       </main>
     </MotionConfig>
   );

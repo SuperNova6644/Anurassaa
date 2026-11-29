@@ -136,12 +136,45 @@ textarea:focus-visible {
    Top Navigation Header (Figma Header: 1920x79.22px)
    -------------------------------------------------------------------------- */
 
-.hh-header {
-  position: relative;
-  z-index: 30;
+.hh-header-spacer {
   width: 100%;
+  height: calc(44px + 2 * clamp(12px, 1.15vw, 22px));
   flex-shrink: 0;
+}
+
+.hh-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  width: 100%;
   padding: clamp(12px, 1.15vw, 22px) clamp(18px, 2.2vw, 42.25px);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    background-color 0.28s ease,
+    border-color 0.28s ease;
+  border-bottom: 1px solid transparent;
+}
+
+.hh-header--scrolled {
+  background: rgba(247, 241, 230, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(25, 25, 25, 0.08);
+}
+
+.hh-header--visible {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hh-header--hidden {
+  transform: translate3d(0, -100%, 0);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hh-header-inner {
@@ -151,6 +184,8 @@ textarea:focus-visible {
   justify-content: space-between;
   min-height: 44px;
   width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
 }
 
 .hh-header-left {
@@ -483,12 +518,9 @@ textarea:focus-visible {
   touch-action: none;
   user-select: none;
   transform-origin: center center;
-  transform: translate3d(
-      calc(var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)),
+  transform: translate3d(calc(var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)),
       calc(var(--pot-drag-y, 0px) + var(--pot-idle-y, 0px)),
-      0
-    )
-    rotate(var(--pot-idle-deg, 0deg));
+      0) rotate(var(--pot-idle-deg, 0deg));
   will-change: transform;
 }
 
@@ -549,12 +581,9 @@ textarea:focus-visible {
   height: 30.168cqw;
   z-index: 4;
   transform-origin: center center;
-  transform: translate3d(
-      calc(var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)),
+  transform: translate3d(calc(var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)),
       calc(var(--pot-drag-y, 0px) + var(--pot-idle-y, 0px)),
-      0
-    )
-    rotate(var(--pot-idle-deg, 0deg));
+      0) rotate(var(--pot-idle-deg, 0deg));
   clip-path: polygon(0.2% 15.22%, 83.91% 0.2%, 99.8% 84.43%, 15.4% 99.8%);
   pointer-events: none;
   will-change: transform;
@@ -576,11 +605,9 @@ textarea:focus-visible {
   width: 100cqw;
   height: 50cqw;
   opacity: var(--wordmark-mask-alpha, 1);
-  transform: translate3d(
-      calc((var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)) * -1),
+  transform: translate3d(calc((var(--pot-drag-x, 0px) + var(--pot-idle-x, 0px)) * -1),
       calc((var(--pot-drag-y, 0px) + var(--pot-idle-y, 0px)) * -1),
-      0
-    );
+      0);
   pointer-events: none;
   will-change: transform;
 }
@@ -1216,13 +1243,10 @@ textarea:focus-visible {
   overflow: hidden;
   width: var(--pot-base-w, 26vw);
   height: var(--pot-base-h, 26vw);
-  border-radius: 5px;
+  border-radius: clamp(18px, 1.8vw, 28px);
   transform-origin: top left;
-  transform: translate3d(var(--pot-x, 0px), var(--pot-y, 0px), 0)
-    scale(
-      var(--pot-card-sx, var(--pot-card-scale, 1)),
-      var(--pot-card-sy, var(--pot-card-scale, 1))
-    );
+  transform: translate3d(var(--pot-x, 0px), var(--pot-y, 0px), 0) scale(var(--pot-card-sx, var(--pot-card-scale, 1)),
+      var(--pot-card-sy, var(--pot-card-scale, 1)));
   transition: opacity 0.14s ease-out;
   will-change: transform, opacity;
 }
@@ -1432,7 +1456,7 @@ textarea:focus-visible {
   position: relative;
   height: clamp(230px, 26.0417cqw, 500px);
   flex-shrink: 0;
-  border-radius: 5px;
+  border-radius: clamp(18px, 1.8vw, 28px);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1448,21 +1472,16 @@ textarea:focus-visible {
   aspect-ratio: 244 / 500;
 }
 
-.fb-card--framed {
+.fb-card--framed .fb-card-face--front {
   box-shadow: 0 18px 40px rgba(24, 18, 12, 0.22);
 }
 
-.fb-card--elevated {
+.fb-card--elevated .fb-card-face--front {
   box-shadow: 0 24px 52px rgba(24, 18, 12, 0.32);
 }
 
 .fb-card:hover {
   transform: translateY(-4px);
-}
-
-.fb-card--selected {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
 }
 
 .fb-card--dock-hidden,
@@ -1476,8 +1495,153 @@ textarea:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 5px;
+  border-radius: clamp(18px, 1.8vw, 28px);
+  perspective: 1200px;
+}
+
+.fb-card-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.fb-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(18px, 1.8vw, 28px);
   overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fb-card-face--front {
+  transform: rotateY(0deg);
+}
+
+.fb-card-face--back {
+  transform: rotateY(180deg);
+  overflow: visible;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #ffffff;
+}
+
+.fb-card-glass {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(18px, 1.8vw, 28px);
+  background: linear-gradient(155deg,
+      rgba(22, 26, 20, 0.84) 0%,
+      rgba(18, 22, 16, 0.78) 50%,
+      rgba(12, 16, 12, 0.9) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 18px 40px rgba(24, 18, 12, 0.24);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  padding: clamp(18px, 2.1vw, 32px);
+}
+
+.fb-card-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.22) 32%,
+      rgba(255, 255, 255, 0.08) 65%,
+      rgba(255, 255, 255, 0.52) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.fb-card-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(115% 75% at 15% 0%,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0) 60%);
+  pointer-events: none;
+}
+
+.fb-card--framed .fb-card-face--back,
+.fb-card--elevated .fb-card-face--back {
+  border-radius: clamp(18px, 1.8vw, 28px);
+  box-shadow: none;
+}
+
+.fb-card-back-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fb-card-back-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-family: var(--font-inter-sans);
+  font-size: clamp(9px, 0.65vw, 10.5px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.fb-card-back-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2vw, 34px);
+  font-weight: 400;
+  line-height: 1.08;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.fb-card-back-fact {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-inter-sans);
+  font-size: clamp(15px, 1.25vw, 21px);
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+.fb-card-back-hint {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-inter-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .fb-card-media {
@@ -1485,7 +1649,7 @@ textarea:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 5px;
+  border-radius: clamp(18px, 1.8vw, 28px);
   overflow: hidden;
 }
 
@@ -1516,7 +1680,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 7px 14px;
-  border-radius: 9999px;
+  border-radius: 2px;
   background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -1747,7 +1911,7 @@ textarea:focus-visible {
   position: absolute;
   left: calc(100% + clamp(14px, 1.5vw, 22px));
   bottom: -7.5%;
-  width: clamp(190px, 16vw, 236px);
+  width: clamp(210px, 19vw, 310px);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -1755,7 +1919,7 @@ textarea:focus-visible {
 }
 
 .nx-mill-copy {
-  font-size: clamp(11px, 0.78vw, 13px);
+  font-size: clamp(15px, 1.15vw, 18px);
   line-height: 1.5;
   letter-spacing: 0.006em;
   color: #3a3630;
@@ -1765,11 +1929,11 @@ textarea:focus-visible {
 .nx-micro-copy {
   margin: 0;
   font-family: var(--font-inter-sans);
-  font-size: clamp(14px, 0.78vw, 13px);
+  font-size: clamp(15px, 1.15vw, 18px);
   line-height: 1.5;
   letter-spacing: 0.006em;
   color: #3a3630;
-  max-width: 260px;
+  max-width: 340px;
 }
 
 /* --- Band 2: FERMENTED, NOT FORTIFIED. --- */
@@ -1810,8 +1974,8 @@ textarea:focus-visible {
 }
 
 .nx-fermented-aside {
-  flex: 0 1 255px;
-  max-width: 255px;
+  flex: 0 1 320px;
+  max-width: 320px;
   margin-left: clamp(0px, 1.5vw, 24px);
   display: flex;
   flex-direction: column;
@@ -1880,8 +2044,8 @@ textarea:focus-visible {
   position: absolute;
   top: 21%;
   right: clamp(0px, 3vw, 56px);
-  width: clamp(210px, 17.5vw, 265px);
-  max-width: 265px;
+  width: clamp(240px, 21vw, 330px);
+  max-width: 330px;
   margin: 0;
 }
 
@@ -1900,7 +2064,7 @@ textarea:focus-visible {
   padding: clamp(24px, 3.8dvh, 46px) 0;
 }
 
-.nx-pillar-row + .nx-pillar-row {
+.nx-pillar-row+.nx-pillar-row {
   border-top: 1px solid rgba(17, 17, 17, 0.42);
 }
 
@@ -1951,12 +2115,12 @@ textarea:focus-visible {
 }
 
 .nx-pillar-body {
-  max-width: 560px;
+  max-width: 680px;
   margin: 16px auto 4px;
   text-align: center;
   font-family: var(--font-inter-sans);
-  font-size: clamp(12.5px, 0.92vw, 14px);
-  line-height: 1.62;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.55;
   color: #46423b;
 }
 
@@ -2027,7 +2191,10 @@ textarea:focus-visible {
   color: rgba(28, 26, 23, 0.22);
 }
 
-.nx-inline-input:focus {
+.nx-inline-input:focus,
+.nx-inline-input:focus-visible {
+  outline: none;
+  box-shadow: none;
   border-bottom-color: rgba(28, 26, 23, 0.45);
 }
 

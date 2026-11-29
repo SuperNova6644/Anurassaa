@@ -82,6 +82,7 @@ export interface FactBandCardProps {
   isHiddenForScrollDock?: boolean;
   slotRef?: React.Ref<HTMLDivElement>;
   onSelect?: (item: FactBandItem) => void;
+  onHoverChange?: (hovered: boolean) => void;
   className?: string;
 }
 

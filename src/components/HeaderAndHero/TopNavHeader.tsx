@@ -35,10 +35,15 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   const [isContactHovered, setIsContactHovered] = useState(false);
   const [isMenuHovered, setIsMenuHovered] = useState(false);
   const [textIconIdx, setTextIconIdx] = useState(0);
-  const [isSoundOn, setIsSoundOn] = useState(true);
+  const [isSoundOn, setIsSoundOn] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrollingUp, setIsScrollingUp] = useState(false);
+  const [isTopHovered, setIsTopHovered] = useState(false);
+  const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
+  const bgAudioRef = useRef<HTMLAudioElement | null>(null);
+  const userPausedRef = useRef(false);
+  const lastScrollYRef = useRef(0);
 
   const pickRandomIconIndex = (currentIdx: number) => {
     if (TEXT_ICON_VARIATIONS.length <= 1) return 0;
@@ -70,53 +75,115 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
   }, [isMenuOpen]);
 
   useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
+    lastScrollYRef.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollYRef.current;
+      lastScrollYRef.current = currentY;
+
+      if (currentY <= 36) {
+        setIsScrolled(false);
+        setIsScrollingUp(false);
+        return;
       }
+
+      setIsScrolled(true);
+      if (delta < -2) {
+        setIsScrollingUp(true);
+      } else if (delta > 4) {
+        setIsScrollingUp(false);
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (e.clientY <= 72) {
+        setIsTopHovered(true);
+      } else if (e.clientY > 110) {
+        setIsTopHovered(false);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      setIsTopHovered(false);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    document.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, []);
 
-  const handleToggleSound = () => {
-    const nextState = !isSoundOn;
-    setIsSoundOn(nextState);
+  useEffect(() => {
+    if (!enableSoundToggle) return;
 
-    try {
-      if (nextState) {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (!audioCtxRef.current && AudioCtx) {
-          audioCtxRef.current = new AudioCtx();
-        }
-        const ctx = audioCtxRef.current;
-        if (ctx) {
-          if (ctx.state === "suspended") {
-            ctx.resume().catch(() => {});
-          }
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(432, ctx.currentTime);
-          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.025, ctx.currentTime + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.6);
-          gainNodeRef.current = gain;
-        }
-      } else if (audioCtxRef.current && gainNodeRef.current) {
-        gainNodeRef.current.gain.setTargetAtTime(
-          0.0001,
-          audioCtxRef.current.currentTime,
-          0.05
-        );
-      }
-    } catch {
-      // Audio playback is optional and strictly progressive enhancement
+    const audio = new Audio("/audio/ambient-bg.mp3");
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0.45;
+    bgAudioRef.current = audio;
+
+    const handlePlay = () => setIsSoundOn(true);
+    const handlePause = () => setIsSoundOn(false);
+    audio.addEventListener("play", handlePlay);
+    audio.addEventListener("pause", handlePause);
+
+    let gestureListenersAttached = false;
+    const detachGestureListeners = () => {
+      if (!gestureListenersAttached) return;
+      gestureListenersAttached = false;
+      window.removeEventListener("pointerdown", startOnFirstGesture);
+      window.removeEventListener("keydown", startOnFirstGesture);
+      window.removeEventListener("touchstart", startOnFirstGesture);
+    };
+
+    function startOnFirstGesture(e: Event) {
+      detachGestureListeners();
+      if (userPausedRef.current) return;
+      // If the user clicked directly on the sound toggle button, let its onClick handle playback
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".hh-sound-button")) return;
+
+      audio.play().catch(() => {});
+    }
+
+    // Attempt autoplay immediately on page entry; fall back to first gesture if blocked by browser policy
+    audio.play().catch(() => {
+      if (userPausedRef.current) return;
+      gestureListenersAttached = true;
+      window.addEventListener("pointerdown", startOnFirstGesture, { passive: true });
+      window.addEventListener("keydown", startOnFirstGesture, { passive: true });
+      window.addEventListener("touchstart", startOnFirstGesture, { passive: true });
+    });
+
+    return () => {
+      detachGestureListeners();
+      audio.removeEventListener("play", handlePlay);
+      audio.removeEventListener("pause", handlePause);
+      audio.pause();
+      bgAudioRef.current = null;
+    };
+  }, [enableSoundToggle]);
+
+  const handleToggleSound = () => {
+    const audio = bgAudioRef.current;
+    if (!audio) return;
+
+    if (isSoundOn || !audio.paused) {
+      userPausedRef.current = true;
+      audio.pause();
+      setIsSoundOn(false);
+    } else {
+      userPausedRef.current = false;
+      audio
+        .play()
+        .then(() => setIsSoundOn(true))
+        .catch(() => setIsSoundOn(false));
     }
   };
 
@@ -124,9 +191,25 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
     TEXT_ICON_VARIATIONS[textIconIdx]?.Component ||
     TEXT_ICON_VARIATIONS[0].Component;
 
+  const isNavVisible =
+    !isScrolled ||
+    isScrollingUp ||
+    isTopHovered ||
+    isHeaderHovered ||
+    isMenuOpen;
+
   return (
-    <header className="hh-header" role="banner">
-      <div className="hh-header-inner">
+    <>
+      <div className="hh-header-spacer" aria-hidden="true" />
+      <header
+        className={`hh-header ${isScrolled ? "hh-header--scrolled" : ""} ${
+          isNavVisible ? "hh-header--visible" : "hh-header--hidden"
+        }`}
+        role="banner"
+        onMouseEnter={() => setIsHeaderHovered(true)}
+        onMouseLeave={() => setIsHeaderHovered(false)}
+      >
+        <div className="hh-header-inner">
         {/* Left Navigation Controls */}
         <nav className="hh-header-left" aria-label="Primary navigation">
           <div className="hh-menu-group">
@@ -188,8 +271,8 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
               onClick={handleToggleSound}
               className="hh-sound-button"
               aria-pressed={isSoundOn}
-              aria-label={isSoundOn ? "Mute ambient sound" : "Play ambient chime"}
-              title={isSoundOn ? "Sound active" : "Toggle sound"}
+              aria-label={isSoundOn ? "Pause background music" : "Play background music"}
+              title={isSoundOn ? "Pause background music" : "Play background music"}
             >
               <SoundEqualizerIcon isPlaying={isSoundOn} />
             </button>
@@ -303,7 +386,8 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+      </header>
+    </>
   );
 };
 

@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import { FactBandItem, FactBandProps } from "@/types";
 import { FactBandCard } from "./FactBandCard";
-import { CloseIcon, TEXT_ICON_VARIATIONS } from "../HeaderAndHero/HeroIcons";
 
 export const DEFAULT_FACT_BAND_ITEMS: FactBandItem[] = [
   {
@@ -55,11 +53,10 @@ export const FactBand: React.FC<FactBandProps> = ({
   onRequestSample,
   className = "",
 }) => {
-  const [isPaused, setIsPaused] = useState(false);
   const [isDraggingTrack, setIsDraggingTrack] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<FactBandItem | null>(null);
-  const [swapIconIdx, setSwapIconIdx] = useState(1);
+  const [selectedCardKey, setSelectedCardKey] = useState<string | null>(null);
+  const [hoveredCardKey, setHoveredCardKey] = useState<string | null>(null);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -78,8 +75,8 @@ export const FactBand: React.FC<FactBandProps> = ({
   const scrollDeltaRef = useRef<number>(0);
   const dragVelocityRef = useRef<number>(0);
   const lastFrameRef = useRef<number>(0);
-  const pausedRef = useRef<boolean>(false);
   const externalPausedRef = useRef<boolean>(isMarqueePaused);
+  const flippedPausedRef = useRef<boolean>(false);
 
   const dragStateRef = useRef<{
     pointerId: number | null;
@@ -98,12 +95,10 @@ export const FactBand: React.FC<FactBandProps> = ({
   });
 
   useEffect(() => {
-    pausedRef.current = isPaused;
-  }, [isPaused]);
-
-  useEffect(() => {
     externalPausedRef.current = isMarqueePaused;
-  }, [isMarqueePaused]);
+    flippedPausedRef.current =
+      !isMarqueePaused && (selectedCardKey !== null || hoveredCardKey !== null);
+  }, [isMarqueePaused, selectedCardKey, hoveredCardKey]);
 
   const measureGeometry = useCallback(() => {
     const viewportEl = viewportRef.current;
@@ -149,7 +144,9 @@ export const FactBand: React.FC<FactBandProps> = ({
 
       if (trackEl && setWidth > 0) {
         const shouldAutoAdvance =
-          !prefersReducedMotion && !pausedRef.current && !externalPausedRef.current;
+          !prefersReducedMotion &&
+          !externalPausedRef.current &&
+          !flippedPausedRef.current;
 
         // Continuous auto-scroll never stops on hover OR while dragging
         if (shouldAutoAdvance) {
@@ -256,26 +253,9 @@ export const FactBand: React.FC<FactBandProps> = ({
     }
   };
 
-  const pickRandomIcon = (current: number) => {
-    let next = Math.floor(Math.random() * TEXT_ICON_VARIATIONS.length);
-    if (next === current) {
-      next = (current + 1) % TEXT_ICON_VARIATIONS.length;
-    }
-    return next;
+  const handleSelectCard = (cardKey: string) => {
+    setSelectedCardKey((prev) => (prev === cardKey ? null : cardKey));
   };
-
-  const handleTogglePause = () => {
-    setIsPaused((prev) => !prev);
-    setSwapIconIdx((prev) => pickRandomIcon(prev));
-  };
-
-  const handleSelectItem = (item: FactBandItem) => {
-    setSelectedItem((prev) => (prev?.id === item.id ? null : item));
-  };
-
-  const ActiveSwapIcon =
-    TEXT_ICON_VARIATIONS[swapIconIdx]?.Component ||
-    TEXT_ICON_VARIATIONS[1].Component;
 
   const trackCopies = variant === "marquee" ? [0, 1, 2, 3] : [0];
 
@@ -334,15 +314,19 @@ export const FactBand: React.FC<FactBandProps> = ({
             >
               {items.map((item) => {
                 const isPotSlot = Boolean(item.isHeroPot);
+                const cardKey = `${copyIdx}-${item.id}`;
                 const shouldHideForDock =
                   isPotSlot && hiddenPotIndex !== null && copyIdx === hiddenPotIndex;
 
                 return (
                   <FactBandCard
-                    key={`${copyIdx}-${item.id}`}
+                    key={cardKey}
                     item={item}
                     variant={cardVariant}
-                    isSelected={selectedItem?.id === item.id}
+                    isSelected={
+                      !isMarqueePaused &&
+                      (selectedCardKey === cardKey || hoveredCardKey === cardKey)
+                    }
                     isHiddenForScrollDock={shouldHideForDock}
                     slotRef={(el) => {
                       if (isPotSlot) {
@@ -351,7 +335,12 @@ export const FactBand: React.FC<FactBandProps> = ({
                       }
                       registerCardSlotRef?.(item.id, copyIdx, el);
                     }}
-                    onSelect={handleSelectItem}
+                    onSelect={() => handleSelectCard(cardKey)}
+                    onHoverChange={(hovered) =>
+                      setHoveredCardKey((prev) =>
+                        hovered ? cardKey : prev === cardKey ? null : prev
+                      )
+                    }
                   />
                 );
               })}
@@ -374,25 +363,8 @@ export const FactBand: React.FC<FactBandProps> = ({
       </div>
 
       {/* Minimal Accessible Controls & Active Fact Drawer */}
-      <div className="fb-controls-bar">
-        {variant === "marquee" && (
-          <button
-            type="button"
-            onClick={handleTogglePause}
-            className="fb-control-pill"
-            aria-pressed={isPaused}
-            aria-label={
-              isPaused ? "Resume scrolling showcase" : "Pause scrolling showcase"
-            }
-          >
-            <span className="fb-control-icon" aria-hidden="true">
-              <ActiveSwapIcon size={13} />
-            </span>
-            <span>{isPaused ? "Resume motion" : "Pause motion"}</span>
-          </button>
-        )}
-
-        {onRequestSample && (
+      {onRequestSample && (
+        <div className="fb-controls-bar">
           <button
             type="button"
             onClick={onRequestSample}
@@ -401,36 +373,8 @@ export const FactBand: React.FC<FactBandProps> = ({
           >
             <span>Request a sample</span>
           </button>
-        )}
-      </div>
-
-      <AnimatePresence mode="wait">
-        {selectedItem && (
-          <motion.div
-            key={selectedItem.id}
-            className="fb-fact-popover"
-            role="dialog"
-            aria-label={selectedItem.title}
-            initial={{ opacity: 0, y: 14, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.97 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="fb-fact-popover-header">
-              <span className="fb-fact-popover-title">{selectedItem.title}</span>
-              <button
-                type="button"
-                onClick={() => setSelectedItem(null)}
-                className="fb-fact-popover-close"
-                aria-label="Close ingredient fact"
-              >
-                <CloseIcon size={16} />
-              </button>
-            </div>
-            <p className="fb-fact-popover-text">{selectedItem.fact}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </section>
   );
 };
