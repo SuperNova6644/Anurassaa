@@ -31,7 +31,7 @@ const NEXT_SECTION_IMAGES = {
   },
   right: {
     src: "/images/mill-right.jpg",
-    alt: "Close-up of sunlit golden water caustics shimmering over warm stone",
+    alt: "Close up of sunlit golden water caustics shimmering over warm stone",
     objectPosition: "50% 50%",
   },
 } as const;
@@ -47,23 +47,59 @@ const PILLAR_ITEMS: PillarAccordionItem[] = [
     id: "one-ingredient",
     title: "One Ingredient, Several Jobs",
     summary:
-      "Delivers clean emulsification, water binding, and structural elasticity in a single clean-label ingredient—replacing gums, isolates, and stabilizers at once.",
+      "Delivers clean emulsification, water binding, and structural elasticity in a single clean label ingredient, replacing gums, isolates, and stabilizers at once.",
   },
   {
     id: "real-deal",
     title: "The Real Deal",
     summary:
-      "Minimally processed from upcycled pulse and grain milling streams using natural fermentation—keeping complete amino profiles intact without synthetic solvents or masking agents.",
+      "Minimally processed from upcycled pulse and grain milling streams using natural fermentation, keeping complete amino profiles intact without synthetic solvents or masking agents.",
   },
   {
     id: "cant-spot-it",
     title: "You Can’t Spot It",
     summary:
-      "Neutral taste, clean ivory tone, and ultra-fine dispersion engineered to disappear seamlessly into plant dairy, bakery, and extruded protein formulations.",
+      "Neutral taste, clean ivory tone, and ultra fine dispersion engineered to disappear seamlessly into plant dairy, bakery, and extruded protein formulations.",
   },
 ];
 
 const ROLE_OPTIONS = ["buyer", "designer", "artist"] as const;
+
+interface StandPolaroidItem {
+  id: string;
+  imageSrc: string;
+  imageAlt: string;
+  statement: string;
+  tiltDeg: number;
+}
+
+const STANDS_POLAROIDS: StandPolaroidItem[] = [
+  {
+    id: "stand-value",
+    imageSrc: "/images/stand-1.jpg",
+    imageAlt:
+      "Thick impasto painting of golden split pulses spilling from a hand woven wicker scoop beside a brass sieve",
+    statement: "Value is not always new. Sometimes it is overlooked.",
+    tiltDeg: -2.4,
+  },
+  {
+    id: "stand-local",
+    imageSrc: "/images/stand-2.jpg",
+    imageAlt:
+      "Thick impasto painting of glazed ceramic crocks and an amber fermentation flask surrounded by fresh leaves",
+    statement: "Food grows stronger when it stays close to where it grows.",
+    tiltDeg: 1.4,
+  },
+  {
+    id: "stand-ingredient",
+    imageSrc: "/images/stand-3.jpg",
+    imageAlt:
+      "Thick impasto painting of velvety ivory plant protein powder in a stoneware bowl with an olive wood spoon",
+    statement:
+      "A better ingredient should never ask a manufacturer to start over.",
+    tiltDeg: -1.8,
+  },
+];
 
 export const NextStorySection: React.FC<NextStorySectionProps> = ({
   onSampleSubmit,
@@ -80,9 +116,21 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
   const acceptedPrivacy = true;
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [isSubmittedFlipped, setIsSubmittedFlipped] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const middleArtRef = useRef<HTMLDivElement | null>(null);
+  const convFormRef = useRef<HTMLFormElement | null>(null);
+  const convEnvelopeRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (convFormRef.current) {
+      convFormRef.current.inert = isSubmittedFlipped;
+    }
+    if (convEnvelopeRef.current) {
+      convEnvelopeRef.current.inert = !isSubmittedFlipped;
+    }
+  }, [isSubmittedFlipped]);
 
   // Scroll-driven border-radius morph: upper borders of ONLY the middle image start rounded on enter and gradually flatten to 0px
   useEffect(() => {
@@ -192,7 +240,8 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
         }
       }
 
-      setFormSuccess("Thank you — our formulation team will respond shortly.");
+      setFormSuccess("Thank you, our formulation team will respond shortly.");
+      setIsSubmittedFlipped(true);
       setFullName("");
       setEmail("");
       setPhone("");
@@ -202,6 +251,12 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleFlipBackToForm = () => {
+    setIsSubmittedFlipped(false);
+    setFormSuccess(null);
+    setFormError(null);
   };
 
   return (
@@ -292,7 +347,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             <div className="nx-fermented-aside">
               <p className="nx-micro-copy nx-fermented-note">
                 Anurassaa uses natural microbial fermentation to turn pulse milling
-                byproducts into a high-purity protein isolate. The fermentation does the
+                byproducts into a high purity protein isolate. The fermentation does the
                 work, so the ingredient list stays short.
               </p>
               <a href="#provenance-band" className="nx-process-cta">
@@ -411,155 +466,311 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             STANDS FOR
           </h2>
 
-          <form
-            className="nx-conv-form"
-            onSubmit={handleInquirySubmit}
-            noValidate
+          <div
+            className="nx-polaroid-strip"
+            aria-label="Three pillars of what Anurassaa stands for"
           >
-            <div className="nx-conv-sentence">
-              <div className="nx-conv-line">
-                <span>Hello! My name is</span>
-                <input
-                  type="text"
-                  aria-label="Your name"
-                  placeholder="type..."
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="nx-inline-input nx-inline-input--md"
-                />
-                <span>, this is my email</span>
-                <input
-                  type="email"
-                  aria-label="Your email"
-                  placeholder="type..."
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="nx-inline-input nx-inline-input--fill"
-                />
-              </div>
-
-              <div className="nx-conv-line">
-                <span>and my phone number</span>
-                <input
-                  type="tel"
-                  aria-label="Your phone number"
-                  placeholder="type..."
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="nx-inline-input nx-inline-input--fill"
-                />
-              </div>
-
-              <div className="nx-conv-line">
-                <span>i&apos;m the</span>
-                <span className="nx-role-group" role="radiogroup" aria-label="Your role">
-                  {ROLE_OPTIONS.map((role) => (
-                    <button
-                      key={role}
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedRole === role}
-                      onClick={() => setSelectedRole(role)}
-                      className={`nx-role-chip ${
-                        selectedRole === role ? "nx-role-chip--active" : ""
-                      }`}
-                    >
-                      <span className="nx-role-radio" aria-hidden="true" />
-                      <span>{role}</span>
-                    </button>
-                  ))}
+            {STANDS_POLAROIDS.map((polaroid, idx) => (
+              <motion.figure
+                key={polaroid.id}
+                className="nx-polaroid-card"
+                initial={{ opacity: 0, y: 38, rotate: polaroid.tiltDeg * 1.4 }}
+                whileInView={{ opacity: 1, y: 0, rotate: polaroid.tiltDeg }}
+                whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
+                viewport={{ once: true, amount: 0.22 }}
+                transition={{
+                  duration: 0.68,
+                  delay: idx * 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <span className="nx-polaroid-pin" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 40 44"
+                    fill="none"
+                    className="nx-polaroid-pin-svg"
+                  >
+                    <ellipse
+                      cx="18"
+                      cy="20"
+                      rx="7"
+                      ry="9"
+                      fill="rgba(22, 16, 10, 0.24)"
+                    />
+                    <path
+                      d="M21 29.5L19.2 39.5L22.6 30.2Z"
+                      fill="#7f878f"
+                    />
+                    <ellipse cx="22.5" cy="24" rx="7.5" ry="5.4" fill="#c71f1a" />
+                    <path
+                      d="M17.2 14.8L16.5 23.2C16.5 25.4 27.5 26.2 28.1 24L27.4 15.2Z"
+                      fill="#dc2626"
+                    />
+                    <ellipse cx="23.2" cy="12" rx="7.6" ry="6" fill="#ef4444" />
+                    <ellipse
+                      cx="21.4"
+                      cy="10.4"
+                      rx="3.4"
+                      ry="2"
+                      fill="rgba(255, 255, 255, 0.48)"
+                    />
+                  </svg>
                 </span>
-              </div>
 
-              <div className="nx-conv-line">
-                <span>I&apos;m interested in formulating on</span>
-                <input
-                  type="text"
-                  aria-label="Application you are formulating"
-                  placeholder="type..."
-                  value={interest}
-                  onChange={(e) => setInterest(e.target.value)}
-                  className="nx-inline-input nx-inline-input--fill"
+                <div className="nx-polaroid-frame">
+                  <div className="nx-polaroid-photo">
+                    <Image
+                      src={polaroid.imageSrc}
+                      alt={polaroid.imageAlt}
+                      fill
+                      sizes="(max-width: 680px) 84vw, 310px"
+                      className="nx-polaroid-img"
+                    />
+                  </div>
+                  <figcaption className="nx-polaroid-caption">
+                    <span className="nx-polaroid-statement">
+                      {polaroid.statement}
+                    </span>
+                  </figcaption>
+                </div>
+              </motion.figure>
+            ))}
+          </div>
+
+          <div className="nx-conv-flip-stage">
+            <motion.div
+              className="nx-conv-flip-inner"
+              animate={{ rotateY: isSubmittedFlipped ? 180 : 0 }}
+              transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <form
+                ref={convFormRef}
+                className={`nx-conv-form nx-conv-face nx-conv-face--front ${isSubmittedFlipped ? "nx-conv-face--inactive" : ""
+                  }`}
+                onSubmit={handleInquirySubmit}
+                aria-hidden={isSubmittedFlipped}
+                noValidate
+              >
+                <div className="nx-conv-sentence">
+                  <div className="nx-conv-line">
+                    <span>Hello! My name is</span>
+                    <input
+                      type="text"
+                      aria-label="Your name"
+                      placeholder="type..."
+                      maxLength={100}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="nx-inline-input nx-inline-input--md"
+                    />
+                    <span>, this is my email</span>
+                    <input
+                      type="email"
+                      aria-label="Your email"
+                      placeholder="type..."
+                      maxLength={120}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="nx-inline-input nx-inline-input--fill"
+                    />
+                  </div>
+
+                  <div className="nx-conv-line">
+                    <span>and my phone number</span>
+                    <input
+                      type="tel"
+                      aria-label="Your phone number"
+                      placeholder="type..."
+                      maxLength={32}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="nx-inline-input nx-inline-input--fill"
+                    />
+                  </div>
+
+                  <div className="nx-conv-line">
+                    <span>i&apos;m the</span>
+                    <span className="nx-role-group" role="radiogroup" aria-label="Your role">
+                      {ROLE_OPTIONS.map((role) => (
+                        <button
+                          key={role}
+                          type="button"
+                          role="radio"
+                          aria-checked={selectedRole === role}
+                          onClick={() => setSelectedRole(role)}
+                          className={`nx-role-chip ${selectedRole === role ? "nx-role-chip--active" : ""
+                            }`}
+                        >
+                          <span className="nx-role-radio" aria-hidden="true" />
+                          <span>{role}</span>
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+
+                  <div className="nx-conv-line">
+                    <span>I&apos;m interested in formulating on</span>
+                    <input
+                      type="text"
+                      aria-label="Application you are formulating"
+                      placeholder="type..."
+                      maxLength={400}
+                      value={interest}
+                      onChange={(e) => setInterest(e.target.value)}
+                      className="nx-inline-input nx-inline-input--fill"
+                    />
+                  </div>
+                </div>
+
+                <AnimatePresence>
+                  {formError && (
+                    <motion.p
+                      className="nx-form-feedback nx-form-feedback--error"
+                      role="alert"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {formError}
+                      <button
+                        type="button"
+                        onClick={() => setFormError(null)}
+                        className="nx-feedback-close"
+                        aria-label="Dismiss error"
+                      >
+                        <CloseIcon size={12} />
+                      </button>
+                    </motion.p>
+                  )}
+
+                  {formSuccess && (
+                    <motion.p
+                      className="nx-form-feedback nx-form-feedback--ok"
+                      role="status"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      {formSuccess}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+
+                <div className="nx-conv-bottom-row">
+                  <div className="nx-conv-legal">
+                    <p className="nx-legal-note">
+                      By clicking the button, you agree to discover
+                      <br />
+                      market{" "}
+                      <a href="#terms" onClick={(e) => e.preventDefault()}>
+                        Terms of Use
+                      </a>{" "}
+                      and{" "}
+                      <a href="#privacy" onClick={(e) => e.preventDefault()}>
+                        Privacy Policy
+                      </a>
+                      .
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="nx-send-btn"
+                    >
+                      {isSubmitting ? "SENDING..." : "SUBMIT"}
+                    </button>
+                  </div>
+
+                  <div className="nx-direct-contact">
+                    <div className="nx-contact-block">
+                      <span className="nx-contact-kicker">PHONE</span>
+                      <a href="tel:+919876543210" className="nx-contact-val">
+                        +91 98765 43210
+                      </a>
+                    </div>
+                    <div className="nx-contact-block">
+                      <span className="nx-contact-kicker">EMAIL</span>
+                      <a href="mailto:anurassaa67@gmail.com" className="nx-contact-val">
+                        anurassaa67@gmail.com
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <div
+                ref={convEnvelopeRef}
+                className={`nx-conv-envelope nx-conv-face nx-conv-face--back ${isSubmittedFlipped ? "" : "nx-conv-face--inactive"
+                  }`}
+                aria-hidden={!isSubmittedFlipped}
+              >
+                <Image
+                  src="/images/envelope-hands.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1100px) 92vw, 1020px"
+                  className="nx-envelope-bg-img"
                 />
-              </div>
-            </div>
+                <div className="nx-envelope-veil" aria-hidden="true" />
 
-            <AnimatePresence>
-              {formError && (
-                <motion.p
-                  className="nx-form-feedback nx-form-feedback--error"
-                  role="alert"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                {/* Subtle envelope flap fold lines converging behind the wax seal */}
+                <svg
+                  viewBox="0 0 1020 340"
+                  preserveAspectRatio="none"
+                  className="nx-envelope-flap-svg"
+                  aria-hidden="true"
                 >
-                  {formError}
+                  <path
+                    d="M0 0 L44 52 L510 176 L976 52 L1020 0"
+                    fill="rgba(255, 255, 255, 0.08)"
+                    stroke="rgba(90, 82, 72, 0.24)"
+                    strokeWidth="1.2"
+                  />
+                </svg>
+
+                <div className="nx-envelope-center">
+                  <div className="nx-envelope-seal-wrap">
+                    <Image
+                      src="/images/anurassaa-seal.png"
+                      alt="Anurassaa gold wax seal"
+                      width={156}
+                      height={156}
+                      className="nx-envelope-seal-img"
+                    />
+                  </div>
+
+                  <p className="nx-envelope-thanks">
+                    Thank you.
+                    <br />
+                    The Anurassaa team will be in
+                    <br />
+                    touch about your sample.
+                  </p>
+
                   <button
                     type="button"
-                    onClick={() => setFormError(null)}
-                    className="nx-feedback-close"
-                    aria-label="Dismiss error"
+                    onClick={handleFlipBackToForm}
+                    tabIndex={isSubmittedFlipped ? 0 : -1}
+                    className="nx-envelope-reset-btn"
                   >
-                    <CloseIcon size={12} />
+                    SEND AGAIN
                   </button>
-                </motion.p>
-              )}
-
-              {formSuccess && (
-                <motion.p
-                  className="nx-form-feedback nx-form-feedback--ok"
-                  role="status"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {formSuccess}
-                </motion.p>
-              )}
-            </AnimatePresence>
-
-            <div className="nx-conv-bottom-row">
-              <div className="nx-conv-legal">
-                <p className="nx-legal-note">
-                  By clicking the button, you agree to discover
-                  <br />
-                  market{" "}
-                  <a href="#terms" onClick={(e) => e.preventDefault()}>
-                    Terms of Use
-                  </a>{" "}
-                  and{" "}
-                  <a href="#privacy" onClick={(e) => e.preventDefault()}>
-                    Privacy Policy
-                  </a>{" "}
-                  .
-                </p>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="nx-send-btn"
-                >
-                  {isSubmitting ? "SENDING..." : "SUBMIT"}
-                </button>
-              </div>
-
-              <div className="nx-direct-contact">
-                <div className="nx-contact-block">
-                  <span className="nx-contact-kicker">PHONE</span>
-                  <a href="tel:+919876543210" className="nx-contact-val">
-                    +91 98765 43210
-                  </a>
                 </div>
-                <div className="nx-contact-block">
-                  <span className="nx-contact-kicker">E-MAIL</span>
-                  <a href="mailto:anurassaa67@gmail.com" className="nx-contact-val">
-                    anurassaa67@gmail.com
-                  </a>
+
+                <div className="nx-envelope-footer">
+                  <div className="nx-envelope-meta nx-envelope-meta--left">
+                    <span>Anurassaa</span>
+                    <span>Changing the Input, Not the Outcome.</span>
+                  </div>
+                  <div className="nx-envelope-meta nx-envelope-meta--right">
+                    <span>USA</span>
+                    <span>anurassaa.com</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </form>
+            </motion.div>
+          </div>
         </motion.div>
 
         {/* Band 6: Editorial Footer */}
@@ -567,7 +778,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
           <div className="nx-footer-main">
             <div className="nx-footer-col">
               <div className="nx-footer-group">
-                <span className="nx-footer-kicker">E-MAIL</span>
+                <span className="nx-footer-kicker">EMAIL</span>
                 <a href="mailto:anurassaa67@gmail.com" className="nx-footer-link">
                   anurassaa67@gmail.com
                 </a>

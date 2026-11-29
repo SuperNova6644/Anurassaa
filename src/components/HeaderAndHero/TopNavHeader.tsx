@@ -143,13 +143,25 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
     };
 
     function startOnFirstGesture(e: Event) {
-      detachGestureListeners();
-      if (userPausedRef.current) return;
+      if (userPausedRef.current) {
+        detachGestureListeners();
+        return;
+      }
       // If the user clicked directly on the sound toggle button, let its onClick handle playback
       const target = e.target as HTMLElement | null;
-      if (target?.closest(".hh-sound-button")) return;
+      if (target?.closest(".hh-sound-button")) {
+        detachGestureListeners();
+        return;
+      }
 
-      audio.play().catch(() => {});
+      audio
+        .play()
+        .then(() => {
+          detachGestureListeners();
+        })
+        .catch(() => {
+          // Keep listeners attached until a valid browser activation event succeeds
+        });
     }
 
     // Attempt autoplay immediately on page entry; fall back to first gesture if blocked by browser policy
@@ -365,7 +377,7 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
                     className="hh-nav-drawer-item"
                   >
                     <span>Catalogue &amp; Facts</span>
-                    <span className="hh-nav-drawer-meta">Clean-Label Protein</span>
+                    <span className="hh-nav-drawer-meta">Clean Label Protein</span>
                   </a>
                 </li>
                 <li>

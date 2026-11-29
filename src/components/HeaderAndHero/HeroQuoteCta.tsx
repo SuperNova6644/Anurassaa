@@ -46,7 +46,7 @@ export const HeroQuoteCta: React.FC<HeroQuoteCtaProps> = ({
           className="hh-cta-pill"
           aria-haspopup="dialog"
           aria-expanded={isModalOpen}
-          aria-label={`${ctaLabel} — open sample request form`}
+          aria-label={`${ctaLabel}, open sample request form`}
         >
           <span
             className={`hh-cta-swap-viewport ${isHovered ? "hh-cta-swap-viewport--hovered" : ""}`}

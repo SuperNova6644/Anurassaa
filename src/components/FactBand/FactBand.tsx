@@ -9,7 +9,7 @@ export const DEFAULT_FACT_BAND_ITEMS: FactBandItem[] = [
   {
     id: "fact-p1",
     title: "Upcycled Botanical Milling",
-    fact: "Gently cold-milled from overlooked plant-protein streams to preserve full amino acid integrity.",
+    fact: "Gently cold milled from overlooked plant protein streams to preserve full amino acid integrity.",
     imageUrl: "/images/p1.png",
     imageAlt:
       "Oil painting of golden legumes spilling from burlap beside a wooden bowl of milled protein",
@@ -18,8 +18,8 @@ export const DEFAULT_FACT_BAND_ITEMS: FactBandItem[] = [
   },
   {
     id: "fact-pot1",
-    title: "Pure Clean-Label Isolate",
-    fact: "Zero synthetic binders or masking agents—clean, neutral functionality ready for any recipe.",
+    title: "Pure Clean Label Isolate",
+    fact: "Zero synthetic binders or masking agents, offering clean, neutral functionality ready for any recipe.",
     imageUrl: "/images/pot1.png",
     imageAlt:
       "Oil painting of a rustic terracotta pot filled with golden plant protein grains and soybeans",
@@ -30,7 +30,7 @@ export const DEFAULT_FACT_BAND_ITEMS: FactBandItem[] = [
   {
     id: "fact-p3",
     title: "Fine Formulation Powder",
-    fact: "Ultra-fine particle dispersion engineered for smooth mouthfeel across dairy alternatives and baked goods.",
+    fact: "Ultra fine particle dispersion engineered for smooth mouthfeel across dairy alternatives and baked goods.",
     imageUrl: "/images/p3.png",
     imageAlt:
       "Oil painting of fine plant protein powder mounded in a wooden bowl with fresh leaves",
@@ -210,7 +210,9 @@ export const FactBand: React.FC<FactBandProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (variant !== "marquee") return;
-    updateDragPillPosition(e.clientX, e.clientY);
+    if (e.pointerType !== "touch") {
+      updateDragPillPosition(e.clientX, e.clientY);
+    }
 
     const ds = dragStateRef.current;
     if (ds.pointerId !== e.pointerId) return;
@@ -292,12 +294,17 @@ export const FactBand: React.FC<FactBandProps> = ({
           isDraggingTrack ? "fb-viewport--dragging" : ""
         }`}
         role="region"
-        aria-label="Scrolling showcase of Anurassaa protein ingredients — drag left or right to explore"
+        aria-label="Scrolling showcase of Anurassaa protein ingredients, drag left or right to explore"
         onPointerEnter={(e) => {
-          setIsPointerInside(true);
-          updateDragPillPosition(e.clientX, e.clientY);
+          if (e.pointerType !== "touch") {
+            setIsPointerInside(true);
+            updateDragPillPosition(e.clientX, e.clientY);
+          }
         }}
-        onPointerLeave={() => setIsPointerInside(false)}
+        onPointerLeave={() => {
+          setIsPointerInside(false);
+          setHoveredCardKey(null);
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUpOrCancel}

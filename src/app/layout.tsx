@@ -18,9 +18,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://anurassaa.com"),
-  title: "Anurassaa — Clean-Label Plant Protein | Coming Soon",
+  title: "Anurassaa: Clean Label Plant Protein | Coming Soon",
   description:
-    "We’re building a clean-label plant protein ingredient that gives new life to what’s often overlooked. Anurassaa is pioneering sustainable, nutrient-rich food tech innovation.",
+    "We’re building a clean label plant protein ingredient that gives new life to what’s often overlooked. Anurassaa is pioneering sustainable, nutrient rich food tech innovation.",
   keywords: [
     "Anurassaa",
     "plant protein",
@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Anurassaa Team" }],
   openGraph: {
-    title: "Anurassaa — Clean-Label Plant Protein | Coming Soon",
+    title: "Anurassaa: Clean Label Plant Protein | Coming Soon",
     description:
-      "We’re building a clean-label plant protein ingredient that gives new life to what’s often overlooked.",
+      "We’re building a clean label plant protein ingredient that gives new life to what’s often overlooked.",
     images: ["/images/Background_image1.png"],
     type: "website",
   },

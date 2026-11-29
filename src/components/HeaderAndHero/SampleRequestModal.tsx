@@ -201,7 +201,25 @@ export const SampleRequestModal: React.FC<SampleRequestModalProps> = ({
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence
+      onExitComplete={() => {
+        if (submitStatus === "success") {
+          setSubmitStatus("idle");
+          setStatusMessage("");
+          setErrors({});
+          setTouched({});
+          setFormData({
+            fullName: "",
+            email: "",
+            company: "",
+            sampleType: "clean-protein-isolate",
+            quantity: "100g-sample",
+            notes: "",
+            acceptedPrivacy: true,
+          });
+        }
+      }}
+    >
       {isOpen && (
         <motion.div
           className="hh-modal-backdrop"
@@ -243,7 +261,7 @@ export const SampleRequestModal: React.FC<SampleRequestModalProps> = ({
           Request an Anurassaa Sample
         </h3>
         <p id="sample-modal-description" className="hh-modal-description">
-          Changing the input, not the outcome. Request a clean-label plant protein sample for your formulation trials or commercial evaluation.
+          Changing the input, not the outcome. Request a clean label plant protein sample for your formulation trials or commercial evaluation.
         </p>
 
         {submitStatus === "success" ? (
