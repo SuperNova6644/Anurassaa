@@ -242,8 +242,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                     src={NEXT_SECTION_IMAGES.left.src}
                     alt={NEXT_SECTION_IMAGES.left.alt}
                     fill
-                    sizes="(max-width: 2000
-                    px) 42vw, 18vw"
+                    sizes="(max-width: 2000px) 42vw, 18vw"
                     style={{ objectPosition: NEXT_SECTION_IMAGES.left.objectPosition }}
                     className="nx-art-img nx-art-img--cobalt"
                   />

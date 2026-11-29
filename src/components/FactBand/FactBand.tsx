@@ -254,7 +254,13 @@ export const FactBand: React.FC<FactBandProps> = ({
   };
 
   const handleSelectCard = (cardKey: string) => {
-    setSelectedCardKey((prev) => (prev === cardKey ? null : cardKey));
+    setSelectedCardKey((prev) => {
+      const next = prev === cardKey ? null : cardKey;
+      if (next === null) {
+        setHoveredCardKey((hovered) => (hovered === cardKey ? null : hovered));
+      }
+      return next;
+    });
   };
 
   const trackCopies = variant === "marquee" ? [0, 1, 2, 3] : [0];

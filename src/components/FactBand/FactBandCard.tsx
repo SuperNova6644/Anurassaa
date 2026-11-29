@@ -91,7 +91,7 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
                 <span className="fb-card-back-title">{item.title}</span>
               </span>
               <span className="fb-card-back-fact">{item.fact}</span>
-              <span className="fb-card-back-hint">Click to flip back</span>
+              <span className="fb-card-back-hint">Move away or click</span>
             </span>
           </span>
         </motion.span>

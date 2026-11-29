@@ -89,9 +89,9 @@ export const TopNavHeader: React.FC<TopNavHeaderProps> = ({
       }
 
       setIsScrolled(true);
-      if (delta < -2) {
+      if (delta < -0.5) {
         setIsScrollingUp(true);
-      } else if (delta > 4) {
+      } else if (delta > 2) {
         setIsScrollingUp(false);
       }
     };
