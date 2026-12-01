@@ -11,8 +11,8 @@
   --color-hh-cta-brown: rgba(102, 81, 75, 1);
 
   /* Fonts */
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-inter-sans: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-noticia-text), "Noticia Text", Georgia, serif;
+  --font-inter-sans: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-display-serif: "Times New Roman", Times, Georgia, serif;
 }
 
@@ -696,7 +696,7 @@ textarea:focus-visible {
 }
 
 .hh-cta-wrap {
-  margin-left: 15.6cqw;
+  margin-left: 16.8cqw;
   margin-top: -1.65cqw;
   pointer-events: auto;
 }
@@ -858,7 +858,7 @@ textarea:focus-visible {
 
 .hh-modal-description {
   font-family: var(--font-inter-sans);
-  font-size: 14.5px;
+  font-size: 17.5px;
   color: #4b5563;
   line-height: 1.45;
   margin-bottom: 20px;
@@ -1050,6 +1050,19 @@ textarea:focus-visible {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 900px) {
+  .anurassa-hero-band {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .hh-header {
+    padding: 12px 16px;
+  }
+
+  .hh-header-left {
+    gap: 12px;
+  }
+
   .hh-root {
     height: auto;
     min-height: 100dvh;
@@ -1164,7 +1177,7 @@ textarea:focus-visible {
   }
 
   .hh-cta-wrap {
-    margin-left: 72px;
+    margin-left: 84px;
     margin-top: -18px;
   }
 
@@ -1387,14 +1400,14 @@ textarea:focus-visible {
   position: absolute;
   left: 50%;
   top: 100%;
-  width: 106vw;
+  width: 220vw;
   height: 148dvh;
   z-index: 8;
   pointer-events: none;
   background: radial-gradient(closest-side,
-      #fbf9f4 90%,
-      rgba(251, 249, 244, 0.78) 95%,
-      rgba(251, 249, 244, 0.25) 98.5%,
+      #fbf9f4 92%,
+      rgba(251, 249, 244, 0.78) 96%,
+      rgba(251, 249, 244, 0.25) 98.8%,
       rgba(251, 249, 244, 0) 100%);
   opacity: var(--eclipse-opacity, 0);
   transform-origin: center center;
@@ -1528,7 +1541,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: #ffffff;
+  color: #111111;
 }
 
 .fb-card-glass {
@@ -1539,15 +1552,15 @@ textarea:focus-visible {
   overflow: hidden;
   border-radius: clamp(9px, 0.9vw, 14px);
   background: linear-gradient(155deg,
-      rgba(22, 26, 20, 0.84) 0%,
-      rgba(18, 22, 16, 0.78) 50%,
-      rgba(12, 16, 12, 0.9) 100%);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+      rgba(255, 253, 248, 0.88) 0%,
+      rgba(251, 247, 238, 0.82) 50%,
+      rgba(246, 241, 229, 0.91) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.38),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
-    0 18px 40px rgba(24, 18, 12, 0.24);
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(24, 18, 12, 0.06),
+    0 18px 40px rgba(24, 18, 12, 0.16);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1563,10 +1576,10 @@ textarea:focus-visible {
   border-radius: inherit;
   padding: 1px;
   background: linear-gradient(140deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(255, 255, 255, 0.22) 32%,
-      rgba(255, 255, 255, 0.08) 65%,
-      rgba(255, 255, 255, 0.52) 100%);
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.52) 38%,
+      rgba(24, 18, 12, 0.08) 70%,
+      rgba(255, 255, 255, 0.72) 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -1579,7 +1592,7 @@ textarea:focus-visible {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(115% 75% at 15% 0%,
-      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.45) 0%,
       rgba(255, 255, 255, 0) 60%);
   pointer-events: none;
 }
@@ -1604,14 +1617,14 @@ textarea:focus-visible {
   align-items: center;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(17, 17, 17, 0.06);
+  border: 1px solid rgba(17, 17, 17, 0.16);
   font-family: var(--font-inter-sans);
   font-size: clamp(9px, 0.65vw, 10.5px);
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
+  color: #111111;
 }
 
 .fb-card-back-title {
@@ -1619,18 +1632,18 @@ textarea:focus-visible {
   font-size: clamp(22px, 2vw, 34px);
   font-weight: 400;
   line-height: 1.08;
-  color: rgba(255, 255, 255, 0.96);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  color: #0e0e0e;
+  text-shadow: none;
 }
 
 .fb-card-back-fact {
   position: relative;
   z-index: 1;
   font-family: var(--font-inter-sans);
-  font-size: clamp(15px, 1.25vw, 21px);
-  line-height: 1.48;
-  color: rgba(255, 255, 255, 0.95);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+  font-size: clamp(18px, 1.5vw, 25px);
+  line-height: 1.42;
+  color: #161616;
+  text-shadow: none;
 }
 
 .fb-card-back-hint {
@@ -1641,7 +1654,7 @@ textarea:focus-visible {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(17, 17, 17, 0.56);
 }
 
 .fb-card-media {
@@ -1765,7 +1778,24 @@ textarea:focus-visible {
   .fb-root {
     height: auto;
     min-height: 76dvh;
-    padding: 48px 0 84px;
+    padding: 48px 0 88px;
+  }
+
+  .fb-card {
+    height: clamp(290px, 68vw, 370px);
+  }
+
+  .fb-card-glass {
+    padding: 16px 18px;
+  }
+
+  .fb-card-back-title {
+    font-size: clamp(19px, 5vw, 24px);
+  }
+
+  .fb-card-back-fact {
+    font-size: clamp(14.5px, 3.8vw, 17px);
+    line-height: 1.38;
   }
 
   .fb-drag-pill {
@@ -1773,8 +1803,9 @@ textarea:focus-visible {
   }
 
   .fb-controls-bar {
-    bottom: 16px;
-    right: 16px;
+    bottom: 18px;
+    right: 50%;
+    transform: translateX(50%);
   }
 }
 
@@ -1909,18 +1940,18 @@ textarea:focus-visible {
 
 .nx-mill-aside {
   position: absolute;
-  left: calc(100% + clamp(14px, 1.5vw, 22px));
-  bottom: -7.5%;
-  width: clamp(210px, 19vw, 310px);
-  z-index: 3;
+  left: calc(111.5% + clamp(18px, 1.8vw, 30px));
+  bottom: -6%;
+  width: clamp(230px, 20vw, 340px);
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
 .nx-mill-copy {
-  font-size: clamp(15px, 1.15vw, 18px);
-  line-height: 1.5;
+  font-size: clamp(18px, 1.38vw, 21.5px);
+  line-height: 1.45;
   letter-spacing: 0.006em;
   color: #3a3630;
   max-width: 100%;
@@ -1929,11 +1960,11 @@ textarea:focus-visible {
 .nx-micro-copy {
   margin: 0;
   font-family: var(--font-inter-sans);
-  font-size: clamp(15px, 1.15vw, 18px);
-  line-height: 1.5;
+  font-size: clamp(18px, 1.38vw, 21.5px);
+  line-height: 1.45;
   letter-spacing: 0.006em;
   color: #3a3630;
-  max-width: 340px;
+  max-width: 380px;
 }
 
 /* --- Band 2: FERMENTED, NOT FORTIFIED. --- */
@@ -2042,10 +2073,10 @@ textarea:focus-visible {
 
 .nx-provenance-note {
   position: absolute;
-  top: 21%;
+  top: 5%;
   right: clamp(0px, 3vw, 56px);
-  width: clamp(240px, 21vw, 330px);
-  max-width: 330px;
+  width: clamp(250px, 22vw, 360px);
+  max-width: 360px;
   margin: 0;
 }
 
@@ -2114,14 +2145,64 @@ textarea:focus-visible {
   height: 11px;
 }
 
+.nx-pillar-expand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-top: 16px;
+  padding-bottom: 6px;
+}
+
 .nx-pillar-body {
-  max-width: 680px;
-  margin: 16px auto 4px;
+  max-width: 720px;
+  margin: 0 auto;
   text-align: center;
   font-family: var(--font-inter-sans);
-  font-size: clamp(15px, 1.15vw, 19px);
-  line-height: 1.55;
+  font-size: clamp(18px, 1.38vw, 23px);
+  line-height: 1.48;
   color: #46423b;
+}
+
+.nx-pillar-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 2px;
+  border: 1px solid rgba(102, 81, 75, 0.35);
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--color-hh-cta-brown);
+  font-family: var(--font-inter-sans);
+  font-size: clamp(10.5px, 0.78vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.nx-pillar-cta:hover {
+  background-color: var(--color-hh-cta-brown);
+  border-color: var(--color-hh-cta-brown);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.nx-pillar-cta-arrow {
+  width: 12px;
+  height: 10px;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+}
+
+.nx-pillar-cta:hover .nx-pillar-cta-arrow {
+  transform: translateX(2px);
 }
 
 /* --- Band 5: WHAT ANURASSAA STANDS FOR + Conversational Request Form --- */
@@ -2142,25 +2223,82 @@ textarea:focus-visible {
   color: #111111;
 }
 
-.nx-polaroid-strip {
-  width: 100%;
-  max-width: 1020px;
-  margin: 0 auto clamp(56px, 8dvh, 96px);
-  padding-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(22px, 3vw, 44px);
+.nx-polaroid-marquee-viewport {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-bottom: clamp(44px, 6.5dvh, 80px);
+  padding: 36px 0 54px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+}
+
+.nx-polaroid-marquee-track {
+  display: flex;
   align-items: stretch;
+  width: max-content;
+  will-change: transform;
+  animation: nx-polaroid-marquee 38s linear infinite;
+}
+
+.nx-polaroid-marquee-viewport:hover .nx-polaroid-marquee-track,
+.nx-polaroid-marquee-viewport:focus-within .nx-polaroid-marquee-track {
+  animation-play-state: paused;
+}
+
+.nx-polaroid-marquee-set {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(24px, 2.8vw, 44px);
+  padding-right: clamp(24px, 2.8vw, 44px);
+  flex-shrink: 0;
+}
+
+@keyframes nx-polaroid-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-25%, 0, 0);
+  }
 }
 
 .nx-polaroid-card {
   position: relative;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
+  width: clamp(275px, 23vw, 360px);
   margin: 0;
   cursor: default;
+  transform: rotate(var(--polaroid-tilt, 0deg));
   transform-origin: 50% 8%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.nx-polaroid-card:hover {
+  z-index: 4;
+  transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.025);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-polaroid-marquee-track {
+    animation: none;
+  }
 }
 
 .nx-polaroid-pin {
@@ -2219,16 +2357,29 @@ textarea:focus-visible {
 .nx-polaroid-caption {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   padding-top: clamp(14px, 1.5vw, 20px);
   text-align: left;
 }
 
-.nx-polaroid-statement {
+.nx-polaroid-title {
+  margin: 0;
   font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(15px, 1.25vw, 19px);
-  line-height: 1.32;
+  font-weight: 500;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: #1b1916;
+}
+
+.nx-polaroid-description {
+  margin: 0;
+  font-family: var(--font-inter-sans);
+  font-weight: 400;
+  font-size: clamp(15px, 1.1vw, 17.5px);
+  line-height: 1.45;
+  color: #3d3830;
 }
 
 .nx-conv-flip-stage {
@@ -2326,14 +2477,19 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: clamp(6px, 1.2vw, 18px) 16px clamp(16px, 2.2vw, 28px);
+  padding: clamp(138px, 16vw, 198px) 16px clamp(16px, 2.2vw, 28px);
 }
 
 .nx-envelope-seal-wrap {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
   width: clamp(92px, 11.8vw, 146px);
   height: clamp(92px, 11.8vw, 146px);
-  margin-bottom: clamp(10px, 1.4vw, 18px);
   filter: drop-shadow(0 8px 16px rgba(42, 32, 16, 0.28));
+  pointer-events: none;
 }
 
 .nx-envelope-seal-img {
@@ -2410,9 +2566,9 @@ textarea:focus-visible {
   flex-direction: column;
   gap: clamp(10px, 1.4dvh, 18px);
   font-family: var(--font-inter-sans);
-  font-weight: 300;
-  font-size: clamp(15.5px, 1.5vw, 24px);
-  line-height: 1.45;
+  font-weight: 400;
+  font-size: clamp(18.5px, 1.8vw, 29px);
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: #3a3630;
 }
@@ -2556,8 +2712,8 @@ textarea:focus-visible {
 .nx-legal-note {
   margin: 0;
   font-family: var(--font-inter-sans);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
   color: #524d45;
 }
 
@@ -2614,7 +2770,7 @@ textarea:focus-visible {
 
 .nx-contact-val {
   font-family: var(--font-inter-sans);
-  font-size: 11.5px;
+  font-size: 14px;
   color: #2b2824;
 }
 
@@ -2677,7 +2833,7 @@ textarea:focus-visible {
 
 .nx-footer-link {
   font-family: var(--font-inter-sans);
-  font-size: clamp(12px, 0.92vw, 14px);
+  font-size: clamp(14.5px, 1.1vw, 17px);
   line-height: 1.45;
   color: #2b2824;
   transition: opacity 0.18s ease;
@@ -2745,7 +2901,7 @@ textarea:focus-visible {
   .nx-provenance-heading,
   .nx-stands-heading {
     font-size: clamp(30px, 10.56vw, 58px);
-    line-height: 1.42;
+    line-height: 1.18;
   }
 
   .nx-provenance-heading,
@@ -2787,10 +2943,16 @@ textarea:focus-visible {
   .nx-mill-aside {
     position: static;
     width: 100%;
-    max-width: 340px;
+    max-width: 360px;
     margin-top: 38px;
     align-items: center;
     text-align: center;
+  }
+
+  .nx-mill-copy,
+  .nx-micro-copy {
+    font-size: clamp(16.5px, 4.4vw, 19.5px);
+    line-height: 1.44;
   }
 
   .nx-fermented-line--center {
@@ -2813,27 +2975,97 @@ textarea:focus-visible {
   }
 
   .nx-pillar-trigger {
-    grid-template-columns: 36px 1fr 36px;
+    grid-template-columns: 28px 1fr 34px;
+    gap: 8px;
   }
 
   .nx-pillar-title {
     font-size: clamp(20px, 5.2vw, 32px);
   }
 
-  .nx-polaroid-strip {
-    grid-template-columns: 1fr;
-    max-width: 310px;
-    gap: 36px;
+  .nx-pillar-body {
+    font-size: clamp(16px, 4.2vw, 19px);
+    line-height: 1.46;
+  }
+
+  .nx-polaroid-card {
+    width: clamp(265px, 76vw, 330px);
+  }
+
+  .nx-polaroid-title {
+    font-size: 18px;
+  }
+
+  .nx-polaroid-description {
+    font-size: 15px;
+    line-height: 1.42;
+  }
+
+  .nx-polaroid-marquee-viewport {
+    padding: 30px 0 42px;
+    margin-bottom: 36px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .nx-conv-form {
     border-width: 6px;
-    padding: 24px 20px;
+    padding: 24px 18px;
+  }
+
+  .nx-conv-sentence {
+    font-size: clamp(17.5px, 4.6vw, 22px);
+    line-height: 1.45;
+  }
+
+  .nx-inline-input {
+    margin: 0 4px;
+  }
+
+  .nx-inline-input--md {
+    width: min(140px, 44vw);
+  }
+
+  .nx-role-group {
+    margin-left: 6px;
+    gap: 12px;
+  }
+
+  .nx-conv-bottom-row {
+    margin-top: 28px;
+    gap: 22px;
   }
 
   .nx-conv-envelope {
     padding: 24px 18px 18px;
     gap: 18px;
+  }
+
+  .nx-envelope-seal-wrap {
+    top: 22.8%;
+    width: 88px;
+    height: 88px;
+  }
+
+  .nx-envelope-center {
+    padding-top: clamp(128px, 26vw, 165px);
+  }
+
+  .nx-envelope-thanks {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  .nx-envelope-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .nx-envelope-meta--left,
+  .nx-envelope-meta--right {
+    align-items: center;
+    text-align: center;
   }
 
   .nx-envelope-flap-svg {

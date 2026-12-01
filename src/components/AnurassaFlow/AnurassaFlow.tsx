@@ -87,7 +87,10 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
       if (!target) return;
       const hash = target.getAttribute("href");
       if (!hash || hash === "#") return;
-      const dest = document.querySelector(hash);
+      const dest =
+        hash === "#fact-band" && transitionStageRef.current
+          ? transitionStageRef.current
+          : document.querySelector(hash);
       if (dest instanceof HTMLElement) {
         e.preventDefault();
         lenis.scrollTo(dest, { duration: 1.15 });
@@ -513,7 +516,10 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
         </div>
 
         {/* Section 3+: Pulls straight into the rising eclipse so the page is never empty */}
-        <NextStorySection onSampleSubmit={onSampleSubmit} />
+        <NextStorySection
+          onSampleSubmit={onSampleSubmit}
+          onRequestSample={() => setIsSampleModalOpen(true)}
+        />
 
         {/* GPU-Accelerated Bidirectional Scroll Bridge for Hero <-> Fact Band Card Handoff */}
         <div

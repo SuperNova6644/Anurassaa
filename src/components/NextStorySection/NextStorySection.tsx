@@ -10,6 +10,7 @@ export interface NextStorySectionProps {
   onSampleSubmit?: (
     data: SampleRequestFormData
   ) => Promise<{ success: boolean; message?: string }>;
+  onRequestSample?: () => void;
   className?: string;
 }
 
@@ -40,69 +41,95 @@ interface PillarAccordionItem {
   id: string;
   title: string;
   summary: string;
+  ctaLabel: string;
+  ctaHref?: string;
+  ctaAction?: "sample";
 }
 
 const PILLAR_ITEMS: PillarAccordionItem[] = [
   {
-    id: "one-ingredient",
-    title: "One Ingredient, Several Jobs",
+    id: "mixes-in-cleanly",
+    title: "Mixes In Cleanly",
     summary:
-      "Delivers clean emulsification, water binding, and structural elasticity in a single clean label ingredient, replacing gums, isolates, and stabilizers at once.",
+      "High protein purity, paired with strong solubility and dispersibility in lab testing, lets the isolate move easily through dry blends and liquid formulations alike. It settles into beverages, batters and emulsions with ease, exactly where a protein that clumps or sinks would otherwise stand out.",
+    ctaLabel: "See the specs",
+    ctaHref: "#fact-band",
   },
   {
-    id: "real-deal",
-    title: "The Real Deal",
+    id: "made-from-left-behind",
+    title: "Made From What Is Left Behind",
     summary:
-      "Minimally processed from upcycled pulse and grain milling streams using natural fermentation, keeping complete amino profiles intact without synthetic solvents or masking agents.",
+      "Every pulse mill leaves something behind: husk, broken grain and fine fractions, long sold off as low-value cattle feed. Anurassaa sees the protein still held within them. A licensed, patented fermentation process draws that protein out with no added acid and none of the harsh pH swings of conventional extraction. The result is a verified non-GMO plant-protein ingredient.",
+    ctaLabel: "Follow the process",
+    ctaHref: "#fermented-band",
   },
   {
     id: "cant-spot-it",
-    title: "You Can’t Spot It",
+    title: "You Can't Spot It",
     summary:
-      "Neutral taste, clean ivory tone, and ultra fine dispersion engineered to disappear seamlessly into plant dairy, bakery, and extruded protein formulations.",
+      "A pale, mild-tasting powder that slips quietly into a formulation and leaves its color and flavor as they were. Brands gain the protein without reworking a recipe around off-notes, which opens the way into plant-based dairy, bakery and extruded protein products.",
+    ctaLabel: "Request a sample",
+    ctaAction: "sample",
   },
 ];
 
-const ROLE_OPTIONS = ["buyer", "designer", "artist"] as const;
+const ROLE_OPTIONS = ["customer", "consumer", "investor"] as const;
 
 interface StandPolaroidItem {
   id: string;
   imageSrc: string;
   imageAlt: string;
-  statement: string;
+  title: string;
+  description: string;
   tiltDeg: number;
 }
 
 const STANDS_POLAROIDS: StandPolaroidItem[] = [
   {
-    id: "stand-value",
+    id: "stand-full-circle",
     imageSrc: "/images/stand-1.jpg",
     imageAlt:
-      "Thick impasto painting of golden split pulses spilling from a hand woven wicker scoop beside a brass sieve",
-    statement: "Value is not always new. Sometimes it is overlooked.",
-    tiltDeg: -2.4,
+      "Thick impasto oil painting of golden split lentils spilling beside a fine brass flour sieve",
+    title: "FULL CIRCLE",
+    description:
+      "In the old way of living, every part of the harvest was honored for its fullest worth. Anurassaa carries that belief into the modern mill, returning protein once set aside back to the table where it belongs.",
+    tiltDeg: -1.6,
   },
   {
-    id: "stand-local",
-    imageSrc: "/images/stand-2.jpg",
+    id: "stand-wisdom-of-generations",
+    imageSrc: "/images/stand-manuscripts.jpg",
     imageAlt:
-      "Thick impasto painting of glazed ceramic crocks and an amber fermentation flask surrounded by fresh leaves",
-    statement: "Food grows stronger when it stays close to where it grows.",
+      "Thick impasto oil painting of ancient culinary manuscripts, botanical sketches, and terracotta fermentation bowls by candlelight",
+    title: "THE WISDOM OF GENERATIONS",
+    description:
+      "Long before laboratories, kitchens around the world trusted fermentation to transform batters, curds and pickles, slowly and patiently. Anurassaa honors that inherited knowledge, letting an ancient craft meet the needs of today.",
     tiltDeg: 1.4,
   },
   {
-    id: "stand-ingredient",
+    id: "stand-nature-does-the-work",
     imageSrc: "/images/stand-3.jpg",
     imageAlt:
-      "Thick impasto painting of velvety ivory plant protein powder in a stoneware bowl with an olive wood spoon",
-    statement:
-      "A better ingredient should never ask a manufacturer to start over.",
-    tiltDeg: -1.8,
+      "Thick impasto oil painting of an artisan bowl filled with velvety ivory plant protein powder beside a carafe of smooth plant milk",
+    title: "NATURE DOES THE WORK",
+    description:
+      "The finest things are often coaxed rather than forced. Given time and the right conditions, living cultures do what harsh chemistry once did, and what remains is pure, gentle and whole.",
+    tiltDeg: 1.2,
+  },
+  {
+    id: "stand-patience-over-shortcuts",
+    imageSrc: "/images/stand-2.jpg",
+    imageAlt:
+      "Thick impasto oil painting of glazed earthenware fermentation crocks and an amber vessel surrounded by fresh leaves",
+    title: "PATIENCE OVER SHORTCUTS",
+    description:
+      "Good food has never been rushed. Anurassaa chooses the slower, truer path, trusting that care at every step shows in the final ingredient.",
+    tiltDeg: -1.5,
   },
 ];
 
 export const NextStorySection: React.FC<NextStorySectionProps> = ({
   onSampleSubmit,
+  onRequestSample,
   className = "",
 }) => {
   const [openPillarId, setOpenPillarId] = useState<string | null>(null);
@@ -111,7 +138,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [selectedRole, setSelectedRole] = useState<string>("buyer");
+  const [selectedRole, setSelectedRole] = useState<string>("customer");
   const [interest, setInterest] = useState("");
   const acceptedPrivacy = true;
   const [formError, setFormError] = useState<string | null>(null);
@@ -330,6 +357,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
 
         {/* Band 2: FERMENTED, NOT FORTIFIED. */}
         <motion.div
+          id="fermented-band"
           className="nx-fermented-band"
           aria-label="Fermented, not fortified"
           initial={{ opacity: 0, y: 26 }}
@@ -440,7 +468,58 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                       transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                       style={{ overflow: "hidden" }}
                     >
-                      <p className="nx-pillar-body">{item.summary}</p>
+                      <div className="nx-pillar-expand">
+                        <p className="nx-pillar-body">{item.summary}</p>
+                        {item.ctaAction === "sample" ? (
+                          <button
+                            type="button"
+                            className="nx-pillar-cta"
+                            onClick={() => {
+                              if (onRequestSample) {
+                                onRequestSample();
+                              } else {
+                                document
+                                  .querySelector("#inquiry-form")
+                                  ?.scrollIntoView({ behavior: "smooth" });
+                              }
+                            }}
+                          >
+                            <svg
+                              viewBox="0 0 12 10"
+                              fill="none"
+                              className="nx-pillar-cta-arrow"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M1 5h9.5M7 1.5L10.5 5 7 8.5"
+                                stroke="currentColor"
+                                strokeWidth="1.25"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                            <span>{item.ctaLabel}</span>
+                          </button>
+                        ) : (
+                          <a href={item.ctaHref} className="nx-pillar-cta">
+                            <svg
+                              viewBox="0 0 12 10"
+                              fill="none"
+                              className="nx-pillar-cta-arrow"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M1 5h9.5M7 1.5L10.5 5 7 8.5"
+                                stroke="currentColor"
+                                strokeWidth="1.25"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                            <span>{item.ctaLabel}</span>
+                          </a>
+                        )}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -467,74 +546,82 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
           </h2>
 
           <div
-            className="nx-polaroid-strip"
-            aria-label="Three pillars of what Anurassaa stands for"
+            className="nx-polaroid-marquee-viewport"
+            role="region"
+            aria-label="Continuous showcase of What Anurassaa Stands For"
           >
-            {STANDS_POLAROIDS.map((polaroid, idx) => (
-              <motion.figure
-                key={polaroid.id}
-                className="nx-polaroid-card"
-                initial={{ opacity: 0, y: 38, rotate: polaroid.tiltDeg * 1.4 }}
-                whileInView={{ opacity: 1, y: 0, rotate: polaroid.tiltDeg }}
-                whileHover={{ y: -8, rotate: 0, scale: 1.02 }}
-                viewport={{ once: true, amount: 0.22 }}
-                transition={{
-                  duration: 0.68,
-                  delay: idx * 0.12,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <span className="nx-polaroid-pin" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 40 44"
-                    fill="none"
-                    className="nx-polaroid-pin-svg"
-                  >
-                    <ellipse
-                      cx="18"
-                      cy="20"
-                      rx="7"
-                      ry="9"
-                      fill="rgba(22, 16, 10, 0.24)"
-                    />
-                    <path
-                      d="M21 29.5L19.2 39.5L22.6 30.2Z"
-                      fill="#7f878f"
-                    />
-                    <ellipse cx="22.5" cy="24" rx="7.5" ry="5.4" fill="#c71f1a" />
-                    <path
-                      d="M17.2 14.8L16.5 23.2C16.5 25.4 27.5 26.2 28.1 24L27.4 15.2Z"
-                      fill="#dc2626"
-                    />
-                    <ellipse cx="23.2" cy="12" rx="7.6" ry="6" fill="#ef4444" />
-                    <ellipse
-                      cx="21.4"
-                      cy="10.4"
-                      rx="3.4"
-                      ry="2"
-                      fill="rgba(255, 255, 255, 0.48)"
-                    />
-                  </svg>
-                </span>
+            <div className="nx-polaroid-marquee-track">
+              {[0, 1, 2, 3].map((copyIdx) => (
+                <div
+                  key={copyIdx}
+                  className="nx-polaroid-marquee-set"
+                  aria-hidden={copyIdx > 0 || undefined}
+                >
+                  {STANDS_POLAROIDS.map((polaroid) => (
+                    <figure
+                      key={`${copyIdx}-${polaroid.id}`}
+                      className="nx-polaroid-card"
+                      style={
+                        {
+                          "--polaroid-tilt": `${polaroid.tiltDeg}deg`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <span className="nx-polaroid-pin" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 40 44"
+                          fill="none"
+                          className="nx-polaroid-pin-svg"
+                        >
+                          <ellipse
+                            cx="18"
+                            cy="20"
+                            rx="7"
+                            ry="9"
+                            fill="rgba(22, 16, 10, 0.24)"
+                          />
+                          <path
+                            d="M21 29.5L19.2 39.5L22.6 30.2Z"
+                            fill="#7f878f"
+                          />
+                          <ellipse cx="22.5" cy="24" rx="7.5" ry="5.4" fill="#c71f1a" />
+                          <path
+                            d="M17.2 14.8L16.5 23.2C16.5 25.4 27.5 26.2 28.1 24L27.4 15.2Z"
+                            fill="#dc2626"
+                          />
+                          <ellipse cx="23.2" cy="12" rx="7.6" ry="6" fill="#ef4444" />
+                          <ellipse
+                            cx="21.4"
+                            cy="10.4"
+                            rx="3.4"
+                            ry="2"
+                            fill="rgba(255, 255, 255, 0.48)"
+                          />
+                        </svg>
+                      </span>
 
-                <div className="nx-polaroid-frame">
-                  <div className="nx-polaroid-photo">
-                    <Image
-                      src={polaroid.imageSrc}
-                      alt={polaroid.imageAlt}
-                      fill
-                      sizes="(max-width: 680px) 84vw, 310px"
-                      className="nx-polaroid-img"
-                    />
-                  </div>
-                  <figcaption className="nx-polaroid-caption">
-                    <span className="nx-polaroid-statement">
-                      {polaroid.statement}
-                    </span>
-                  </figcaption>
+                      <div className="nx-polaroid-frame">
+                        <div className="nx-polaroid-photo">
+                          <Image
+                            src={polaroid.imageSrc}
+                            alt={polaroid.imageAlt}
+                            fill
+                            sizes="(max-width: 900px) 78vw, 360px"
+                            className="nx-polaroid-img"
+                          />
+                        </div>
+                        <figcaption className="nx-polaroid-caption">
+                          <h3 className="nx-polaroid-title">{polaroid.title}</h3>
+                          <p className="nx-polaroid-description">
+                            {polaroid.description}
+                          </p>
+                        </figcaption>
+                      </div>
+                    </figure>
+                  ))}
                 </div>
-              </motion.figure>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div className="nx-conv-flip-stage">
@@ -589,7 +676,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                   </div>
 
                   <div className="nx-conv-line">
-                    <span>i&apos;m the</span>
+                    <span>I am a</span>
                     <span className="nx-role-group" role="radiogroup" aria-label="Your role">
                       {ROLE_OPTIONS.map((role) => (
                         <button
@@ -609,10 +696,10 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                   </div>
 
                   <div className="nx-conv-line">
-                    <span>I&apos;m interested in formulating on</span>
+                    <span>I am interested in discussing</span>
                     <input
                       type="text"
-                      aria-label="Application you are formulating"
+                      aria-label="Topic you are interested in discussing"
                       placeholder="type..."
                       maxLength={400}
                       value={interest}
@@ -729,17 +816,17 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                   />
                 </svg>
 
-                <div className="nx-envelope-center">
-                  <div className="nx-envelope-seal-wrap">
-                    <Image
-                      src="/images/anurassaa-seal.png"
-                      alt="Anurassaa gold wax seal"
-                      width={156}
-                      height={156}
-                      className="nx-envelope-seal-img"
-                    />
-                  </div>
+                <div className="nx-envelope-seal-wrap">
+                  <Image
+                    src="/images/anurassaa-seal.png"
+                    alt="Anurassaa red wax seal"
+                    width={156}
+                    height={156}
+                    className="nx-envelope-seal-img"
+                  />
+                </div>
 
+                <div className="nx-envelope-center">
                   <p className="nx-envelope-thanks">
                     Thank you.
                     <br />
