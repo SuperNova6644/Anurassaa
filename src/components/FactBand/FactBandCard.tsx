@@ -35,12 +35,17 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
         type="button"
         onClick={() => onSelect?.(item)}
         onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") {
+          if (e.pointerType !== "touch") {
+            onHoverChange?.(true);
+          }
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "touch") {
             onHoverChange?.(true);
           }
         }}
         onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") {
+          if (e.pointerType !== "touch") {
             onHoverChange?.(false);
           }
         }}

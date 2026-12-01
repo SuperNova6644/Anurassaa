@@ -696,8 +696,8 @@ textarea:focus-visible {
 }
 
 .hh-cta-wrap {
-  margin-left: 16.8cqw;
-  margin-top: -1.65cqw;
+  margin-left: 16.5cqw;
+  margin-top: -2.25cqw;
   pointer-events: auto;
 }
 
@@ -1074,6 +1074,8 @@ textarea:focus-visible {
     min-height: 100dvh;
   }
 
+  .hh-menu-group,
+  .hh-nav-drawer,
   .hh-nav-link--home {
     display: none;
   }
@@ -1139,8 +1141,8 @@ textarea:focus-visible {
   .hh-quote-cta-group {
     position: static;
     width: 100%;
-    max-width: 340px;
-    align-items: center;
+    max-width: 320px;
+    align-items: flex-start;
   }
 
   .hh-staggered-quote {
@@ -1170,15 +1172,15 @@ textarea:focus-visible {
   }
 
   .hh-curved-arrow-wrap {
-    margin-left: 36px;
+    margin-left: 56px;
     margin-top: 4px;
-    width: 108px;
-    height: 108px;
+    width: 104px;
+    height: 104px;
   }
 
   .hh-cta-wrap {
-    margin-left: 84px;
-    margin-top: -18px;
+    margin-left: 152px;
+    margin-top: -35px;
   }
 
   .hh-cta-pill {
