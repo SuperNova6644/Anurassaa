@@ -772,14 +772,14 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
                   <div className="nx-direct-contact">
                     <div className="nx-contact-block">
                       <span className="nx-contact-kicker">PHONE</span>
-                      <a href="tel:+919876543210" className="nx-contact-val">
-                        +91 98765 43210
+                      <a href="tel:+17656842541" className="nx-contact-val">
+                        +1 (765) 684-2541
                       </a>
                     </div>
                     <div className="nx-contact-block">
                       <span className="nx-contact-kicker">EMAIL</span>
-                      <a href="mailto:anurassaa67@gmail.com" className="nx-contact-val">
-                        anurassaa67@gmail.com
+                      <a href="mailto:manyadkadiwala@gmail.com" className="nx-contact-val">
+                        manyadkadiwala@gmail.com
                       </a>
                     </div>
                   </div>
@@ -866,14 +866,14 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             <div className="nx-footer-col">
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">EMAIL</span>
-                <a href="mailto:anurassaa67@gmail.com" className="nx-footer-link">
-                  anurassaa67@gmail.com
+                <a href="mailto:manyadkadiwala@gmail.com" className="nx-footer-link">
+                  manyadkadiwala@gmail.com
                 </a>
               </div>
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">PHONE</span>
-                <a href="tel:+919876543210" className="nx-footer-link">
-                  +91 98765 43210
+                <a href="tel:+17656842541" className="nx-footer-link">
+                  +1 (765) 684-2541
                 </a>
               </div>
             </div>
@@ -892,18 +892,12 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">SOCIAL</span>
                 <a
-                  href="#instagram"
-                  onClick={(e) => e.preventDefault()}
+                  href="https://www.linkedin.com/company/anurassaa/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="nx-footer-link"
                 >
-                  Instagram
-                </a>
-                <a
-                  href="#whatsapp"
-                  onClick={(e) => e.preventDefault()}
-                  className="nx-footer-link"
-                >
-                  Whatsapp
+                  LinkedIn
                 </a>
               </div>
             </div>
