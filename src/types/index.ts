@@ -94,8 +94,6 @@ export interface FactBandProps {
   cardVariant?: FactCardVariant;
   autoScrollSeconds?: number;
   isMarqueePaused?: boolean;
-  hiddenPotIndex?: number | null;
-  registerPotSlotRef?: (index: number, el: HTMLDivElement | null) => void;
   registerCardSlotRef?: (
     itemId: string,
     index: number,

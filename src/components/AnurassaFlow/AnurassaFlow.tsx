@@ -333,16 +333,6 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
 
       const { card, copyIdx } = activeFlightRef.current;
       const slotEl = getSlotEl(card.id, copyIdx);
-      const rawHeroRect = heroEl.getBoundingClientRect();
-      const unrotatedW = heroEl.offsetWidth || rawHeroRect.width;
-      const unrotatedH = heroEl.offsetHeight || rawHeroRect.height;
-      const heroRect = new DOMRect(
-        rawHeroRect.left + (rawHeroRect.width - unrotatedW) / 2,
-        rawHeroRect.top + (rawHeroRect.height - unrotatedH) / 2,
-        unrotatedW,
-        unrotatedH
-      );
-      const bandRect = slotEl ? slotEl.getBoundingClientRect() : null;
 
       flowEl.dataset.heroCard = card.id;
       flowEl.dataset.heroHidden = nextStage === "hero" ? "false" : "true";
@@ -362,29 +352,36 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
         now - dockedAtRef.current < 160;
 
       let bridgePainted = false;
-      if (
-        (nextStage === "scrolling" || isCrossfadingOut) &&
-        bridgeEl &&
-        bandRect &&
-        heroRect.width > 10 &&
-        bandRect.width > 10
-      ) {
-        const t =
-          nextStage === "docked"
-            ? 1
-            : nextStage === "hero"
-              ? 0
-              : easeSmoothScroll(progress);
-        paintBridgeCard(
-          bridgeEl,
-          card.id,
-          Boolean(card.isHeroPot),
-          heroRect,
-          bandRect,
-          t,
-          nextStage !== "scrolling"
+      if ((nextStage === "scrolling" || isCrossfadingOut) && bridgeEl && slotEl) {
+        const rawHeroRect = heroEl.getBoundingClientRect();
+        const unrotatedW = heroEl.offsetWidth || rawHeroRect.width;
+        const unrotatedH = heroEl.offsetHeight || rawHeroRect.height;
+        const heroRect = new DOMRect(
+          rawHeroRect.left + (rawHeroRect.width - unrotatedW) / 2,
+          rawHeroRect.top + (rawHeroRect.height - unrotatedH) / 2,
+          unrotatedW,
+          unrotatedH
         );
-        bridgePainted = true;
+        const bandRect = slotEl.getBoundingClientRect();
+
+        if (heroRect.width > 10 && bandRect.width > 10) {
+          const t =
+            nextStage === "docked"
+              ? 1
+              : nextStage === "hero"
+                ? 0
+                : easeSmoothScroll(progress);
+          paintBridgeCard(
+            bridgeEl,
+            card.id,
+            Boolean(card.isHeroPot),
+            heroRect,
+            bandRect,
+            t,
+            nextStage !== "scrolling"
+          );
+          bridgePainted = true;
+        }
       }
 
       if (!bridgePainted && bridgeEl) {
@@ -487,7 +484,6 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
               items={factItems}
               hideBackground
               isMarqueePaused={isMarqueePaused}
-              hiddenPotIndex={null}
               registerCardSlotRef={registerCardSlotRef}
               onRequestSample={() => setIsSampleModalOpen(true)}
             />

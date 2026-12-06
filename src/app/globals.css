@@ -1484,10 +1484,6 @@ textarea:focus-visible {
   aspect-ratio: 436 / 500;
 }
 
-.fb-card--ratio-p2 {
-  aspect-ratio: 244 / 500;
-}
-
 .fb-card--framed .fb-card-face--front {
   box-shadow: 0 18px 40px rgba(24, 18, 12, 0.22);
 }
@@ -1720,63 +1716,6 @@ textarea:focus-visible {
   color: var(--color-hh-cta-brown);
 }
 
-.fb-control-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.fb-fact-popover {
-  position: absolute;
-  bottom: clamp(18px, 2.2vw, 36px);
-  left: clamp(18px, 2.2vw, 42px);
-  z-index: 12;
-  width: min(380px, calc(100vw - 36px));
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(64, 87, 61, 0.18);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.16);
-}
-
-.fb-fact-popover-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
-}
-
-.fb-fact-popover-title {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--color-brand-green);
-}
-
-.fb-fact-popover-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: #4b5563;
-}
-
-.fb-fact-popover-close:hover {
-  background: rgba(64, 87, 61, 0.1);
-  color: var(--color-hh-ink);
-}
-
-.fb-fact-popover-text {
-  font-family: var(--font-inter-sans);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #374151;
-}
-
 @media (max-width: 900px) {
   .fb-root {
     height: auto;
@@ -1815,10 +1754,6 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .fb-track--animated {
-    animation: none;
   }
 
   .hh-sound-bars--active .hh-sound-bar {

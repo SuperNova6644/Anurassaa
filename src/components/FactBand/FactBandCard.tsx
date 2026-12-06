@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { FactBandCardProps } from "@/types";
 
-export const FactBandCard: React.FC<FactBandCardProps> = ({
+export const FactBandCard: React.FC<FactBandCardProps> = React.memo(({
   item,
   variant = "framed",
   isSelected = false,
@@ -15,38 +15,39 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
   onHoverChange,
   className = "",
 }) => {
-  const [showFrontImage, setShowFrontImage] = useState(!isSelected);
-  const showFrontRef = useRef(!isSelected);
+  const [isHovered, setIsHovered] = useState(false);
+  const isFlipped = isSelected || isHovered;
+  const [showFrontImage, setShowFrontImage] = useState(!isFlipped);
+  const showFrontRef = useRef(!isFlipped);
 
   const aspectRatioClass =
-    item.aspectWidth === 436
-      ? "fb-card--ratio-p1"
-      : item.aspectWidth === 244
-        ? "fb-card--ratio-p2"
-        : "fb-card--ratio-square";
+    item.aspectWidth === 436 ? "fb-card--ratio-p1" : "fb-card--ratio-square";
+
+  const handleHover = (hovered: boolean) => {
+    setIsHovered((prev) => {
+      if (prev === hovered) return prev;
+      onHoverChange?.(hovered);
+      return hovered;
+    });
+  };
 
   return (
     <div
       ref={slotRef}
       className={`fb-card fb-card--${variant} ${aspectRatioClass} ${isHiddenForScrollDock ? "fb-card--dock-hidden" : ""
-        } ${isSelected ? "fb-card--selected" : ""} ${className}`}
+        } ${isFlipped ? "fb-card--selected" : ""} ${className}`}
     >
       <button
         type="button"
         onClick={() => onSelect?.(item)}
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") {
-            onHoverChange?.(true);
-          }
-        }}
-        onPointerMove={(e) => {
-          if (e.pointerType !== "touch") {
-            onHoverChange?.(true);
+            handleHover(true);
           }
         }}
         onPointerLeave={(e) => {
           if (e.pointerType !== "touch") {
-            onHoverChange?.(false);
+            handleHover(false);
           }
         }}
         className="fb-card-button"
@@ -55,14 +56,14 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
       >
         <motion.span
           className="fb-card-flip-inner"
-          animate={{ rotateY: isSelected ? 180 : 0 }}
+          animate={{ rotateY: isFlipped ? 180 : 0 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           onUpdate={(latest) => {
             const rot =
               typeof latest.rotateY === "number"
                 ? latest.rotateY
                 : parseFloat(String(latest.rotateY ?? 0));
-            const shouldShowFront = Number.isNaN(rot) ? !isSelected : rot < 90;
+            const shouldShowFront = Number.isNaN(rot) ? !isFlipped : rot < 90;
             if (shouldShowFront !== showFrontRef.current) {
               showFrontRef.current = shouldShowFront;
               setShowFrontImage(shouldShowFront);
@@ -88,7 +89,7 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
 
           <span
             className="fb-card-face fb-card-face--back"
-            aria-hidden={!isSelected}
+            aria-hidden={!isFlipped}
           >
             <span className="fb-card-glass">
               <span className="fb-card-back-top">
@@ -103,7 +104,9 @@ export const FactBandCard: React.FC<FactBandCardProps> = ({
       </button>
     </div>
   );
-};
+});
+
+FactBandCard.displayName = "FactBandCard";
 
 export default FactBandCard;
 

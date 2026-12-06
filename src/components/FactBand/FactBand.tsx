@@ -47,8 +47,6 @@ export const FactBand: React.FC<FactBandProps> = ({
   cardVariant = "framed",
   autoScrollSeconds = 22,
   isMarqueePaused = false,
-  hiddenPotIndex = null,
-  registerPotSlotRef,
   registerCardSlotRef,
   onRequestSample,
   className = "",
@@ -56,7 +54,7 @@ export const FactBand: React.FC<FactBandProps> = ({
   const [isDraggingTrack, setIsDraggingTrack] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
   const [selectedCardKey, setSelectedCardKey] = useState<string | null>(null);
-  const [hoveredCardKey, setHoveredCardKey] = useState<string | null>(null);
+  const hoveredCountRef = useRef<number>(0);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -97,8 +95,15 @@ export const FactBand: React.FC<FactBandProps> = ({
   useEffect(() => {
     externalPausedRef.current = isMarqueePaused;
     flippedPausedRef.current =
-      !isMarqueePaused && (selectedCardKey !== null || hoveredCardKey !== null);
-  }, [isMarqueePaused, selectedCardKey, hoveredCardKey]);
+      !isMarqueePaused && (selectedCardKey !== null || hoveredCountRef.current > 0);
+  }, [isMarqueePaused, selectedCardKey]);
+
+  const handleCardHoverChange = useCallback((hovered: boolean) => {
+    hoveredCountRef.current = Math.max(0, hoveredCountRef.current + (hovered ? 1 : -1));
+    flippedPausedRef.current =
+      !externalPausedRef.current &&
+      (selectedCardKey !== null || hoveredCountRef.current > 0);
+  }, [selectedCardKey]);
 
   const measureGeometry = useCallback(() => {
     const viewportEl = viewportRef.current;
@@ -132,8 +137,17 @@ export const FactBand: React.FC<FactBandProps> = ({
     if (firstSetRef.current) ro.observe(firstSetRef.current);
 
     let rafId = 0;
+    let isInViewport = true;
+    let isTabVisible = typeof document !== "undefined" ? !document.hidden : true;
+    let lastWrittenX = Number.NaN;
 
     const tick = (now: number) => {
+      if (!isInViewport || !isTabVisible) {
+        rafId = 0;
+        lastFrameRef.current = 0;
+        return;
+      }
+
       const dt = lastFrameRef.current
         ? Math.min(0.05, (now - lastFrameRef.current) / 1000)
         : 0.016;
@@ -171,16 +185,47 @@ export const FactBand: React.FC<FactBandProps> = ({
         }
 
         const totalX = baseOffsetRef.current + scrollDeltaRef.current;
-        trackEl.style.transform = `translate3d(${totalX.toFixed(2)}px, 0, 0)`;
+        if (Number.isNaN(lastWrittenX) || Math.abs(totalX - lastWrittenX) > 0.01) {
+          lastWrittenX = totalX;
+          trackEl.style.transform = `translate3d(${totalX.toFixed(2)}px, 0, 0)`;
+        }
       }
 
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const ensureLoopRunning = () => {
+      if (isInViewport && isTabVisible && rafId === 0) {
+        lastFrameRef.current = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isInViewport = entry.isIntersecting;
+        if (isInViewport) {
+          ensureLoopRunning();
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    if (viewportRef.current) io.observe(viewportRef.current);
+
+    const handleVisibility = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) {
+        ensureLoopRunning();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       ro.disconnect();
       lastFrameRef.current = 0;
     };
@@ -256,13 +301,7 @@ export const FactBand: React.FC<FactBandProps> = ({
   };
 
   const handleSelectCard = (cardKey: string) => {
-    setSelectedCardKey((prev) => {
-      const next = prev === cardKey ? null : cardKey;
-      if (next === null) {
-        setHoveredCardKey((hovered) => (hovered === cardKey ? null : hovered));
-      }
-      return next;
-    });
+    setSelectedCardKey((prev) => (prev === cardKey ? null : cardKey));
   };
 
   const trackCopies = variant === "marquee" ? [0, 1, 2, 3] : [0];
@@ -303,7 +342,9 @@ export const FactBand: React.FC<FactBandProps> = ({
         }}
         onPointerLeave={() => {
           setIsPointerInside(false);
-          setHoveredCardKey(null);
+          hoveredCountRef.current = 0;
+          flippedPausedRef.current =
+            !externalPausedRef.current && selectedCardKey !== null;
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -328,31 +369,21 @@ export const FactBand: React.FC<FactBandProps> = ({
               {items.map((item) => {
                 const isPotSlot = Boolean(item.isHeroPot);
                 const cardKey = `${copyIdx}-${item.id}`;
-                const shouldHideForDock =
-                  isPotSlot && hiddenPotIndex !== null && copyIdx === hiddenPotIndex;
 
                 return (
                   <FactBandCard
                     key={cardKey}
                     item={item}
                     variant={cardVariant}
-                    isSelected={
-1                      selectedCardKey === cardKey || hoveredCardKey === cardKey
-                    }
-                    isHiddenForScrollDock={shouldHideForDock}
+                    isSelected={selectedCardKey === cardKey}
                     slotRef={(el) => {
                       if (isPotSlot) {
                         localPotSlotRefs.current[copyIdx] = el;
-                        registerPotSlotRef?.(copyIdx, el);
                       }
                       registerCardSlotRef?.(item.id, copyIdx, el);
                     }}
                     onSelect={() => handleSelectCard(cardKey)}
-                    onHoverChange={(hovered) =>
-                      setHoveredCardKey((prev) =>
-                        hovered ? cardKey : prev === cardKey ? null : prev
-                      )
-                    }
+                    onHoverChange={handleCardHoverChange}
                   />
                 );
               })}
