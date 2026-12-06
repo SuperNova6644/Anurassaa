@@ -337,7 +337,7 @@ export const FactBand: React.FC<FactBandProps> = ({
                     item={item}
                     variant={cardVariant}
                     isSelected={
-                      selectedCardKey === cardKey || hoveredCardKey === cardKey
+1                      selectedCardKey === cardKey || hoveredCardKey === cardKey
                     }
                     isHiddenForScrollDock={shouldHideForDock}
                     slotRef={(el) => {
