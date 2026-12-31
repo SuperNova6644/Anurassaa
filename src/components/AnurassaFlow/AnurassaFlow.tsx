@@ -124,6 +124,17 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
     }
   }, [isSampleModalOpen]);
 
+  const scrollToInquiryForm = useCallback(() => {
+    const formEl = document.getElementById("inquiry-form");
+    if (!formEl) return;
+    if (lenisRef.current) {
+      const centerOffset = -Math.max(0, (window.innerHeight - formEl.offsetHeight) / 2);
+      lenisRef.current.scrollTo(formEl, { duration: 1.15, offset: centerOffset });
+    } else {
+      formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, []);
+
   const registerCardSlotRef = useCallback(
     (itemId: string, copyIdx: number, el: HTMLDivElement | null) => {
       if (!bandCardSlotsRef.current[itemId]) {
@@ -431,9 +442,8 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
         ref={flowRef}
         data-hero-card={initialCard.id}
         data-hero-hidden="false"
-        className={`anurassa-flow-root ${
-          isNextStageActive ? "anurassa-flow-root--next-active" : ""
-        } ${className}`}
+        className={`anurassa-flow-root ${isNextStageActive ? "anurassa-flow-root--next-active" : ""
+          } ${className}`}
         role="main"
       >
         {/* Section 1: 1. Header and hero (Top Half of bg_whole.png) */}
@@ -459,7 +469,7 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
             hideHeroPot={false}
             isModalOpen={isSampleModalOpen}
             heroPotSlotRef={heroPotSlotRef}
-            onOpenSampleModal={() => setIsSampleModalOpen(true)}
+            onOpenSampleModal={scrollToInquiryForm}
           />
         </div>
 
@@ -485,7 +495,7 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
               hideBackground
               isMarqueePaused={isMarqueePaused}
               registerCardSlotRef={registerCardSlotRef}
-              onRequestSample={() => setIsSampleModalOpen(true)}
+              onRequestSample={scrollToInquiryForm}
             />
 
             {/* Soft Feathered Expanding Eclipse Portal revealing Section 3 */}
@@ -514,7 +524,7 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
         {/* Section 3+: Pulls straight into the rising eclipse so the page is never empty */}
         <NextStorySection
           onSampleSubmit={onSampleSubmit}
-          onRequestSample={() => setIsSampleModalOpen(true)}
+          onRequestSample={scrollToInquiryForm}
         />
 
         {/* GPU-Accelerated Bidirectional Scroll Bridge for Hero <-> Fact Band Card Handoff */}
@@ -537,9 +547,8 @@ export const AnurassaFlow: React.FC<AnurassaFlowProps> = ({
                 loading="eager"
                 decoding="async"
                 sizes="(max-width: 900px) 60vw, 31vw"
-                className={`hh-pot-bridge-img ${
-                  card.isHeroPot ? "" : "hh-pot-bridge-img--cover"
-                }`}
+                className={`hh-pot-bridge-img ${card.isHeroPot ? "" : "hh-pot-bridge-img--cover"
+                  }`}
               />
             </span>
           ))}

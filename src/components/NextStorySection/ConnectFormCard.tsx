@@ -5,9 +5,11 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { CloseIcon } from "../HeaderAndHero/HeroIcons";
 import { SampleRequestFormData } from "@/types";
+import { SITE_CONTACT } from "@/lib/site";
 
 const ROLE_OPTIONS = ["customer", "consumer", "investor"] as const;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const PHONE_CHARS_REGEX = /^[+\d\s().-]+$/;
 
 export interface ConnectFormCardProps {
   onSampleSubmit?: (
@@ -22,13 +24,19 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
     const [phone, setPhone] = useState("");
     const [selectedRole, setSelectedRole] = useState<string>("customer");
     const [interest, setInterest] = useState("");
+    const [website, setWebsite] = useState("");
     const [formError, setFormError] = useState<string | null>(null);
     const [formSuccess, setFormSuccess] = useState<string | null>(null);
     const [isSubmittedFlipped, setIsSubmittedFlipped] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const formLoadedAtRef = useRef<number>(0);
     const convFormRef = useRef<HTMLFormElement | null>(null);
     const convEnvelopeRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      formLoadedAtRef.current = Date.now();
+    }, []);
 
     useEffect(() => {
       if (convFormRef.current) {
@@ -52,6 +60,15 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
         setFormError("Please enter a valid email address.");
         return;
       }
+      const trimmedPhone = phone.trim();
+      if (
+        trimmedPhone &&
+        (!PHONE_CHARS_REGEX.test(trimmedPhone) ||
+          trimmedPhone.replace(/\D/g, "").length < 7)
+      ) {
+        setFormError("Please enter a valid phone number.");
+        return;
+      }
 
       const payload: SampleRequestFormData = {
         fullName: fullName.trim(),
@@ -60,7 +77,7 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
         sampleType: "clean-protein-isolate",
         quantity: "100g-sample",
         notes: [
-          phone.trim() ? `Phone: ${phone.trim()}` : "",
+          trimmedPhone ? `Phone: ${trimmedPhone}` : "",
           interest.trim() ? `Formulating on: ${interest.trim()}` : "",
         ]
           .filter(Boolean)
@@ -80,7 +97,11 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
           const res = await fetch("/api/sample-request", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+              ...payload,
+              website,
+              formLoadedAt: formLoadedAtRef.current,
+            }),
           });
           const data = await res.json();
           if (!res.ok || !data.success) {
@@ -95,6 +116,7 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
         setEmail("");
         setPhone("");
         setInterest("");
+        setWebsite("");
       } catch {
         setFormError("Network error while sending request. Please try again.");
       } finally {
@@ -106,10 +128,11 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
       setIsSubmittedFlipped(false);
       setFormSuccess(null);
       setFormError(null);
+      formLoadedAtRef.current = Date.now();
     };
 
     return (
-      <div className="nx-conv-flip-stage">
+      <div id="inquiry-form" className="nx-conv-flip-stage">
         <motion.div
           className="nx-conv-flip-inner"
           animate={{ rotateY: isSubmittedFlipped ? 180 : 0 }}
@@ -117,14 +140,31 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
         >
           <form
             ref={convFormRef}
-            className={`nx-conv-form nx-conv-face nx-conv-face--front ${
-              isSubmittedFlipped ? "nx-conv-face--inactive" : ""
-            }`}
+            className={`nx-conv-form nx-conv-face nx-conv-face--front ${isSubmittedFlipped ? "nx-conv-face--inactive" : ""
+              }`}
             onSubmit={handleInquirySubmit}
             aria-hidden={isSubmittedFlipped}
             noValidate
           >
             <div className="nx-conv-sentence">
+              {/* Hidden honeypot field to catch spam bots without bothering real users */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "-9999px",
+                  width: 1,
+                  height: 1,
+                  opacity: 0,
+                  pointerEvents: "none",
+                }}
+              />
               <div className="nx-conv-line">
                 <span>Hello! My name is</span>
                 <input
@@ -171,9 +211,8 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
                       role="radio"
                       aria-checked={selectedRole === role}
                       onClick={() => setSelectedRole(role)}
-                      className={`nx-role-chip ${
-                        selectedRole === role ? "nx-role-chip--active" : ""
-                      }`}
+                      className={`nx-role-chip ${selectedRole === role ? "nx-role-chip--active" : ""
+                        }`}
                     >
                       <span className="nx-role-radio" aria-hidden="true" />
                       <span>{role}</span>
@@ -259,14 +298,14 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
               <div className="nx-direct-contact">
                 <div className="nx-contact-block">
                   <span className="nx-contact-kicker">PHONE</span>
-                  <a href="tel:+17656842541" className="nx-contact-val">
-                    +1 (765) 684-2541
+                  <a href={SITE_CONTACT.phoneHref} className="nx-contact-val">
+                    {SITE_CONTACT.phone}
                   </a>
                 </div>
                 <div className="nx-contact-block">
                   <span className="nx-contact-kicker">EMAIL</span>
-                  <a href="mailto:manyadkadiwala@gmail.com" className="nx-contact-val">
-                    manyadkadiwala@gmail.com
+                  <a href={`mailto:${SITE_CONTACT.email}`} className="nx-contact-val">
+                    {SITE_CONTACT.email}
                   </a>
                 </div>
               </div>
@@ -275,9 +314,8 @@ export const ConnectFormCard: React.FC<ConnectFormCardProps> = React.memo(
 
           <div
             ref={convEnvelopeRef}
-            className={`nx-conv-envelope nx-conv-face nx-conv-face--back ${
-              isSubmittedFlipped ? "" : "nx-conv-face--inactive"
-            }`}
+            className={`nx-conv-envelope nx-conv-face nx-conv-face--back ${isSubmittedFlipped ? "" : "nx-conv-face--inactive"
+              }`}
             aria-hidden={!isSubmittedFlipped}
           >
             <Image

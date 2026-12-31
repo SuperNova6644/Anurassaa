@@ -2,13 +2,6 @@ import type React from "react";
 
 export type HeroVariant = "editorial" | "compact";
 
-export interface NavLinkItem {
-  id: string;
-  label: string;
-  hoverLabel?: string;
-  href: string;
-}
-
 export interface SampleRequestFormData {
   fullName: string;
   email: string;
@@ -79,7 +72,6 @@ export interface FactBandCardProps {
   item: FactBandItem;
   variant?: FactCardVariant;
   isSelected?: boolean;
-  isHiddenForScrollDock?: boolean;
   slotRef?: React.Ref<HTMLDivElement>;
   onSelect?: (item: FactBandItem) => void;
   onHoverChange?: (hovered: boolean) => void;

@@ -9,7 +9,6 @@ export const FactBandCard: React.FC<FactBandCardProps> = React.memo(({
   item,
   variant = "framed",
   isSelected = false,
-  isHiddenForScrollDock = false,
   slotRef,
   onSelect,
   onHoverChange,
@@ -34,8 +33,9 @@ export const FactBandCard: React.FC<FactBandCardProps> = React.memo(({
   return (
     <div
       ref={slotRef}
-      className={`fb-card fb-card--${variant} ${aspectRatioClass} ${isHiddenForScrollDock ? "fb-card--dock-hidden" : ""
-        } ${isFlipped ? "fb-card--selected" : ""} ${className}`}
+      className={`fb-card fb-card--${variant} ${aspectRatioClass} ${
+        isFlipped ? "fb-card--selected" : ""
+      } ${className}`}
     >
       <button
         type="button"

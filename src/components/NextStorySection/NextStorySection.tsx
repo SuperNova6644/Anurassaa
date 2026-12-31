@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { SampleRequestFormData } from "@/types";
-import { PolaroidMarquee } from "./PolaroidMarquee";
+import { SITE_CONTACT } from "@/lib/site";
+import { StandsGallery } from "./StandsGallery";
 import { ConnectFormCard } from "./ConnectFormCard";
 
 export interface NextStorySectionProps {
@@ -392,7 +393,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
 
         {/* Band 5: WHAT ANURASSAA STANDS FOR + Conversational Request Form */}
         <motion.div
-          id="inquiry-form"
+          id="stands-for"
           className="nx-stands-band"
           initial={{ opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -407,7 +408,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             STANDS FOR
           </h2>
 
-          <PolaroidMarquee />
+          <StandsGallery />
 
           <ConnectFormCard onSampleSubmit={onSampleSubmit} />
         </motion.div>
@@ -418,14 +419,14 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
             <div className="nx-footer-col">
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">EMAIL</span>
-                <a href="mailto:manyadkadiwala@gmail.com" className="nx-footer-link">
-                  manyadkadiwala@gmail.com
+                <a href={`mailto:${SITE_CONTACT.email}`} className="nx-footer-link">
+                  {SITE_CONTACT.email}
                 </a>
               </div>
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">PHONE</span>
-                <a href="tel:+17656842541" className="nx-footer-link">
-                  +1 (765) 684-2541
+                <a href={SITE_CONTACT.phoneHref} className="nx-footer-link">
+                  {SITE_CONTACT.phone}
                 </a>
               </div>
             </div>
@@ -444,7 +445,7 @@ export const NextStorySection: React.FC<NextStorySectionProps> = ({
               <div className="nx-footer-group">
                 <span className="nx-footer-kicker">SOCIAL</span>
                 <a
-                  href="https://www.linkedin.com/company/anurassaa/"
+                  href={SITE_CONTACT.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nx-footer-link"
